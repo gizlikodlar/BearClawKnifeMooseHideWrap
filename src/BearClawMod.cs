@@ -9,6 +9,8 @@ using Il2CppInterop.Runtime;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppTLD.AddressableAssets;
 using Il2CppTLD.Gear;
+using Il2CppTLD.OptionalContent;
+using Il2CppTLD.Platform;
 using MelonLoader;
 using MelonLoader.Utils;
 using UnityEngine;
@@ -19,8 +21,9 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceLocations;
 using Object = UnityEngine.Object;
 
-[assembly: MelonInfo(typeof(BearClawKnifeMooseHideWrap.BearClawMod), "Bear Claw Knife & Moose Hide Wrap", "0.9.27", "BearClawKnifeMooseHideWrap")]
+[assembly: MelonInfo(typeof(BearClawKnifeMooseHideWrap.BearClawMod), "Bear Claw Knife & Moose Hide Wrap", "0.9.28", "BearClawKnifeMooseHideWrap")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
+[assembly: HarmonyDontPatchAll]
 
 namespace BearClawKnifeMooseHideWrap
 {
@@ -58,7 +61,72 @@ namespace BearClawKnifeMooseHideWrap
             if (ready) UpdateWornWrap();
             if (started || !InterfaceManager.IsMainMenuEnabled()) return;
             started = true;
-            MelonCoroutines.Start(Initialize());
+            MelonCoroutines.Start(InitializeWithEntitlement());
+        }
+
+        private IEnumerator InitializeWithEntitlement()
+        {
+            float deadline = Time.realtimeSinceStartup + 30f;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                string denial;
+                bool verified;
+                try { verified = VerifyEntitlement(out denial); }
+                catch (Exception exception)
+                {
+                    DisableForDlc("ownership check failed: " + exception.GetType().Name);
+                    yield break;
+                }
+                if (verified)
+                {
+                    LoggerInstance.Msg("Tales from the Far Territory ownership and availability verified by the game's Steam OptionalContentManager.");
+                    HarmonyInstance.PatchAll(typeof(BearClawMod).Assembly);
+                    yield return Initialize();
+                    yield break;
+                }
+                if (denial != null)
+                {
+                    DisableForDlc(denial);
+                    yield break;
+                }
+                yield return new WaitForSecondsRealtime(0.25f);
+            }
+            DisableForDlc("the game did not finish verifying the Steam DLC in time");
+        }
+
+        private static bool VerifyEntitlement(out string denial)
+        {
+            denial = null;
+            var provider = PlatformManager.Provider;
+            if (provider == null) return false;
+            var steam = provider.TryCast<SteamPlatformProvider>();
+            if (steam == null)
+            {
+                denial = "the active platform is not Steam";
+                return false;
+            }
+
+            var content = OptionalContentManager.Instance;
+            if (!SteamPlatformProvider.IsInitialized || content == null || !content.IsInitialized) return false;
+            if (content.InitializationResult != OptionalContentProviderResult.Success)
+            {
+                denial = $"the game reported {content.InitializationResult}";
+                return false;
+            }
+            var menu = InterfaceManager.GetPanel<Panel_MainMenu>();
+            var config = menu ? menu.m_DLC01Config : null;
+            if (!config) return false;
+            if (!content.IsContentOwned(config))
+            {
+                denial = "the game did not report Tales from the Far Territory as owned";
+                return false;
+            }
+            return content.IsReadyToBeUsed && content.CanUseContent(config);
+        }
+
+        private void DisableForDlc(string reason)
+        {
+            LoggerInstance.Warning($"Mod disabled: Tales from the Far Territory must be owned and available on Steam ({reason}).");
         }
 
         private IEnumerator Initialize()

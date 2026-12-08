@@ -1,14 +1,22 @@
 # Bear Claw Knife & Moose Hide Wrap
 
 **Mod ID** `BearClawKnifeMooseHideWrap`  
-**Release** 0.9.27  
+**Release** 0.9.28  
 **Steam build** The Long Dark 2.60, build 26450964, IL2CPP x64, Unity 6000.0.60f1
 
 Adds a rare Bear Claw and two craftable Survival items derived from the Cougar Claw Knife and Cougar Hide Wrap gameplay definitions. The new recipes are unlocked from the start. Moose Hide Wrap uses cured moose hide in its recipe and uses one cured moose hide plus one cured gut for repair.
 
 ## Requirements and installation
 
-Requires the Steam Windows Survival build, Tales from the Far Territory installed for the source gameplay assets, and MelonLoader 0.7.3 with .NET 6. DeveloperConsole is optional and provides access to the test commands.
+Requires the Steam Windows Survival build, ownership of **Tales from the Far Territory** on the active Steam account, the installed DLC content, and MelonLoader 0.7.3 with .NET 6. DeveloperConsole is optional and provides access to the test commands.
+
+At the main menu the mod checks the game's Steam platform provider and TFTFT configuration. The game's `OptionalContentManager.IsContentOwned` must confirm ownership and `CanUseContent` must confirm availability. Ownership is independent of the Survival Cougar setting. If verification fails, the mod logs the reason and leaves all of its features disabled.
+
+Use the mod and verified DLC when opening a save containing its items. Without registration the game may skip mod items and discard custom carcass state when it rewrites a save. Keep a copy before opening such a save without the DLC or mod.
+
+In a player test on Steam, disabling the DLC removed the mod recipes and console commands. With the DLC enabled, low-condition knives remained visible after dropping and could be picked up. Dropped items and items stored in containers survived a complete game restart. The DLC-disabled test used an account that owns the DLC. A separate simulated ownership denial verified the disabled path.
+
+In a separate Survival test, Bear Claw Knife matched Cougar Claw Knife for native struggle wear and the transition to Ruined. Bear Claw Knife stayed visible at 50% and 0% when dropped through the game's inventory scatter path.
 
 Download `BearClawKnifeMooseHideWrap.dll` from [Releases](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases) and place it in the Steam game's `Mods` directory.
 

@@ -15,6 +15,7 @@ $refs += @('MelonLoader.dll', 'Il2CppInterop.Runtime.dll', '0Harmony.dll') |
     ForEach-Object { Join-Path $loader $_ }
 $refs += @(
     'Assembly-CSharp.dll', 'Il2Cppmscorlib.dll', 'Il2CppTLD.Addressables.dll',
+    'Il2CppTLD.OptionalContent.dll', 'Il2CppTLD.Platform.dll',
     'Il2CppTLD.IntBackedUnit.dll', 'Unity.Addressables.dll', 'Unity.ResourceManager.dll',
     'UnityEngine.CoreModule.dll', 'UnityEngine.InputLegacyModule.dll',
     'UnityEngine.IMGUIModule.dll', 'UnityEngine.PhysicsModule.dll', 'UnityEngine.TextRenderingModule.dll', 'Unity.Timeline.dll'
