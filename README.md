@@ -1,71 +1,157 @@
 # Bear Claw Knife & Moose Hide Wrap
 
-**Mod ID** `BearClawKnifeMooseHideWrap`  
-**Release** 0.9.28  
-**Steam build** The Long Dark 2.60, build 26450964, IL2CPP x64, Unity 6000.0.60f1
+[![Steam](https://img.shields.io/badge/Platform-Steam-171a21?logo=steam)](#requirements--platform-compatibility)
+[![v0.9.28](https://img.shields.io/badge/Version-v0.9.28-2f6feb)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/tag/v0.9.28)
+[![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3-3c804f)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3)
+[![TFTFT Required](https://img.shields.io/badge/TFTFT-Required-b56a2b)](#requirements--platform-compatibility)
 
-Adds a rare Bear Claw and two craftable Survival items derived from the Cougar Claw Knife and Cougar Hide Wrap gameplay definitions. The new recipes are unlocked from the start. Moose Hide Wrap uses cured moose hide in its recipe and uses one cured moose hide plus one cured gut for repair.
+Enjoy the benefits of the Cougar Claw Knife and Cougar Hide Wrap without having to hunt cougars.
 
-## Requirements and installation
+This mod introduces alternative crafting options for players who prefer to disable the Cougar in their Survival games. Hunt bears for a rare Bear Claw, forge your own Bear Claw Knife, and give moose hides a new purpose by crafting a Moose Hide Wrap.
 
-Requires the Steam Windows Survival build, ownership of **Tales from the Far Territory** on the active Steam account, the installed DLC content, and MelonLoader 0.7.3 with .NET 6. DeveloperConsole is optional and provides access to the test commands.
+Both crafted items retain the gameplay balance of their original Cougar counterparts without replacing or modifying the original items.
 
-### Platform Compatibility
+Tales from the Far Territory DLC ownership is required.
 
-- Steam: Supported.
-- Epic Games Store: Currently not supported.
-- Tales from the Far Territory DLC ownership is required.
+## Download
 
-Epic Games Store support may be added in the future.
+**[Download Latest Release](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/latest)**
 
-At the main menu the mod checks the game's Steam platform provider and TFTFT configuration. The game's `OptionalContentManager.IsContentOwned` must confirm ownership and `CanUseContent` must confirm availability. Ownership is independent of the Survival Cougar setting. If verification fails, the mod logs the reason and leaves all of its features disabled.
+## Features
 
-Use the mod and verified DLC when opening a save containing its items. Without registration the game may skip mod items and discard custom carcass state when it rewrites a save. Keep a copy before opening such a save without the DLC or mod.
+### Bear Claw
 
-In a player test on Steam, disabling the DLC removed the mod recipes and console commands. With the DLC enabled, low-condition knives remained visible after dropping and could be picked up. Dropped items and items stored in containers survived a complete game restart. The DLC-disabled test used an account that owns the DLC. A separate simulated ownership denial verified the disabled path.
+- Each bear has a **15% chance** to yield one Bear Claw.
+- If a claw is available, it appears below Gut in the carcass harvest list. Select it with the arrow and use the main **Harvest** button. Harvesting takes as long as harvesting one unit of hide with the selected tool.
+- Completing **Quarter** sends an uncollected claw directly to your inventory.
+- Each bear yields at most one claw across both methods. An already collected claw shows `0 / 0 units`.
+- The roll and collection state are saved with the carcass.
 
-In a separate Survival test, Bear Claw Knife matched Cougar Claw Knife for native struggle wear and the transition to Ruined. Bear Claw Knife stayed visible at 50% and 0% when dropped through the game's inventory scatter path.
+<img src="docs/screenshots/bear-claw-harvest.jpg" alt="Bear Claw row in the bear carcass harvesting menu" width="760">
 
-In four live wolf struggles, both knives appeared under Puncture, could be selected, and stayed in inventory afterward. Both went from 60% to 56% in the matched runs and from 1% to Ruined in the low-condition runs.
+### Bear Claw Knife
 
-Download `BearClawKnifeMooseHideWrap.dll` from [Releases](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases) and place it in the Steam game's `Mods` directory.
+- Uses the original Cougar Claw Knife gameplay stats and animations.
+- Craft it at a **Forge** and use it for animal harvesting and wolf struggles.
+- Sharpen it with a **Whetstone**. Salvaging the knife returns the Bear Claw.
 
-Run `Build.ps1 -Compiler <path-to-Roslyn-csc.dll>` to compile against the local game interop assemblies. Use a .NET 6-compatible Roslyn compiler. The script also accepts `-GameDir` and `-RuntimeDir`. Output goes to `dist`. 
+<img src="docs/screenshots/bear-claw-knife-harvest.jpg" alt="Bear Claw Knife in hand during carcass harvesting" width="410"> <img src="docs/screenshots/bear-claw-knife-wolf-picker.jpg" alt="Bear Claw Knife in the Puncture slot during a wolf struggle" width="410">
 
-## Runtime assets
+### Moose Hide Wrap
 
-Bear Claw Knife reuses the installed game's inventory and inspection texture references. Moose Hide Wrap keeps the Cougar Hide Wrap geometry, UVs, icon canvas, and native clothing layers. Its private material and runtime graphics sample the installed Cured Moose Hide diffuse texture, through a regional fur mask. The mask preserves the original alpha, protects dark lining and sharp seams, and adds lighter fur detail around the face opening and hanging ends. The same transfer is used for normal and damaged inspection and clothing textures when the game supplies them. Bear Claw uses the original Cougar Claw inventory icon with a mild RGB tint on a private runtime texture. The tint preserves dimensions and alpha. No base-game meshes, textures, or sprite files are distributed.
+- Provides the same warmth and protection as the Cougar Hide Wrap.
+- Gives cured moose hide another use alongside the Moose-Hide Satchel.
+- Craft it at a **Workbench**. Repair it with **Cured Moose Hide** and **Cured Gut**.
+- Salvaging the wrap returns Cured Moose Hide.
 
-## Test in Survival
+<img src="docs/screenshots/moose-hide-wrap.jpg" alt="Moose Hide Wrap equipped and selected in the clothing screen" width="760">
 
-Start a disposable Survival career with Cougar set to OFF. Open DeveloperConsole and use:
+## Item Statistics
 
-```text
-bearclaw_add GEAR_BearClaw
-bearclaw_add GEAR_BearClawKnife
-bearclaw_add GEAR_MooseHideWrap
-bearclaw_check
-```
+Durations are base in-game values before tool and skill modifiers. Durability is the game's maximum internal HP. The UI displays item condition as a percentage.
 
-The `add`, `gear_add`, and `bearclaw_add` commands accept an optional quantity followed by a condition percentage. They default to one item at 100%. Item names and gear IDs are case-insensitive. Successful grants print the quantity and condition in F1.
+### Bear Claw
 
-```text
-add moosewrap 1 5
-add mousewrap 1 40
-add bearclawknife 2 40
-add bearclaw 3 40
-```
+| Stat | Value |
+| --- | --- |
+| Weight | 0.07 kg |
+| Durability | 50 HP |
 
-`moosehidewrap` and `bearknife` also work. The full gear IDs are listed above.
+### Bear Claw Knife
 
-Inspect the three items in inventory and drop them to inspect their world models. Equip the wrap in a head slot and check its stats and clothing appearance. Use the knife for normal cutting actions and sharpen it with a whetstone. Compare the two crafting recipes to the original Cougar recipes. The Bear Claw Knife uses the Forge for 220 minutes and Moose Hide Wrap uses the Workbench for 1,400 minutes. A Moose Hide Wrap repair has a base duration of 240 minutes and a base gain of 40 condition points.
+| Stat | Value |
+| --- | --- |
+| Weight | 0.60 kg |
+| Durability | 100 HP |
+| Crafting materials | 1 Bear Claw, 3 Scrap Metal, and 1 Cured Leather |
+| Crafting location | Forge |
+| Required tool | Heavy Hammer |
+| Base crafting time | 3 hours 40 minutes (220 minutes) |
+| Sharpening tool | Whetstone |
+| Sharpening time | 10–20 minutes, depending on skill |
+| Condition restored by sharpening | 2–5 percentage points (configured range) |
 
-After killing a bear, open its carcass harvest panel. A successful 15% roll shows a Bear Claw row below Gut. Select the claw with the arrow, select a usable hide-harvesting tool, and use the main Harvest button. The claw takes as long as harvesting one unit of hide with the selected tool. The row shows `0 / 0 units` once the claw has been collected. Completing Quarter grants one claw if it is still available. Save and reload to verify that the row and its count retain their state. Test again in a Cougar ON career. Check that both crafted items persist after saving with one in inventory and one dropped on the ground.
+### Moose Hide Wrap
 
-Salvaging the knife returns Bear Claw. Salvaging the wrap returns Cured Moose Hide.
+Clothing bonuses below are at full condition.
 
-## Verified on Steam Survival
+| Stat | Value |
+| --- | --- |
+| Weight | 1.00 kg |
+| Warmth | +4 °C |
+| Windproof bonus | +4 °C |
+| Protection | 6% |
+| Waterproofness | 40% |
+| Durability | 600 HP |
+| Crafting materials | 1 Cured Moose Hide and 2 Cured Gut |
+| Crafting location | Workbench |
+| Crafting tools | Sewing Kit or Fishing Tackle |
+| Base crafting time | 23 hours 20 minutes (1,400 minutes) |
+| Repair materials | 1 Cured Moose Hide and 1 Cured Gut |
+| Base repair time | 4 hours (240 minutes) |
+| Base condition restored | 40 percentage points |
 
-Live tests verified console grants, bear claw harvesting and quartering, native harvest animation, save/load, and completed Forge and Workbench crafts delivering their outputs to inventory.
+## Installation
 
-The release DLL uses the installed game assets at runtime. Download it from [Releases](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases).
+1. Install [MelonLoader 0.7.3](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3) for your Steam copy of **The Long Dark**. Start the game once so MelonLoader creates the `Mods` folder, then close it.
+2. Download [`BearClawKnifeMooseHideWrap.dll`](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/latest/download/BearClawKnifeMooseHideWrap.dll).
+3. In your Steam Library, right-click **The Long Dark**, then select **Manage → Browse local files**. Put the DLL in the game's `Mods` folder.
+4. Start **Survival**. Both recipes are unlocked from the start, including in games with the Cougar disabled.
+
+## Requirements & Platform Compatibility
+
+- **The Long Dark** on Steam for Windows, Survival mode.
+- **Tales from the Far Territory** must be owned on the active Steam account and installed.
+- **MelonLoader 0.7.3** with **.NET 6**.
+- **DeveloperConsole** is optional and only needed for the console commands below.
+- **Epic Games Store** is currently unsupported. Support may be added in the future.
+
+The mod uses the game's own Steam DLC ownership and availability checks. All mod features stay disabled until both checks succeed. Disabling the Cougar in Survival does not affect DLC verification.
+
+## Save Compatibility
+
+You can use the mod in an existing Survival save. Mod items use persistent gear IDs, and the bear's claw state is stored with the carcass.
+
+**Back up any save containing mod items before opening it with the mod or DLC disabled.** The game may skip unavailable items on load. Saving in that state can discard mod items or custom carcass state. Keep the mod and the verified DLC enabled when continuing those saves.
+
+## Optional Console Commands
+
+These commands are for testing. Normal gameplay works without DeveloperConsole.
+
+Open F1 in Survival and use `add <item> [quantity] [condition]`. You can also use `gear_add` or `bearclaw_add` with the same arguments. Item names are case-insensitive. The defaults are one item at 100% condition. Enter condition as a number from `0` to `100`, without the percent sign.
+
+| Command | Result |
+| --- | --- |
+| `add bearclaw` | One Bear Claw at 100% |
+| `add bearclawknife 2` | Two Bear Claw Knives at 100% |
+| `add moosewrap 1 40` | One Moose Hide Wrap at 40% |
+| `add moosewrap 1 5` | One Moose Hide Wrap at 5% |
+| `bearclaw_check` | Log the registered mod items and recipes |
+
+Aliases include `bearknife`, `moosehidewrap`, and `mousewrap`. Full gear IDs are `GEAR_BearClaw`, `GEAR_BearClawKnife`, and `GEAR_MooseHideWrap`. The short aliases also accept the `GEAR_` prefix.
+
+## Technical Information & Testing
+
+Tested on **The Long Dark 2.60**, Steam build **26450964** (Windows, IL2CPP x64). See the [changelog](CHANGELOG.md) for version history.
+
+- **DLC access:** Tested with TFTFT enabled and Cougar disabled. Disabling the DLC in Steam hid the recipes and disabled the commands. A separate simulated ownership denial confirmed the disabled path. An account that never owned the DLC was unavailable for testing.
+- **Harvesting and crafting:** Live Survival tests verified normal claw harvest, quartering with and without an uncollected claw, and inventory delivery from completed Forge and Workbench recipes.
+- **Condition and saves:** Verified low-condition drops and pickup, including a visible Ruined knife. A player test confirmed that dropped items and items stored in containers survived a complete game restart. The native carcass serializer preserved the three claw states.
+- **Wolf struggles:** Both knives appeared under Puncture, could be selected, played the defense animation, and stayed in inventory afterward. In matched live runs, both went from 60% to 56%. In the 1% runs, both became Ruined.
+- **Maintenance:** Live tests verified Whetstone sharpening and Moose Hide Wrap repair.
+
+<details>
+<summary>Runtime assets, DLC checks, and build details</summary>
+
+The mod checks the game's Steam provider and TFTFT configuration through `OptionalContentManager.IsContentOwned` and `CanUseContent`. The mod registers its assets, recipes, commands, and gameplay hooks only after the checks pass. A failed check logs the reason in MelonLoader.
+
+The mod references assets from the installed game at runtime. The mod items use private material or texture instances for their own appearance. Moose Hide Wrap retains the original geometry, UVs, clothing layers, and condition blending, with a fur mask that samples the installed Cured Moose Hide texture. The original Cougar items keep their own materials and behavior. The two crafting list icons reference the original silhouettes. Original DLC meshes, textures, and other asset files are not distributed with the mod.
+
+To build from source, run `Build.ps1 -Compiler <path-to-Roslyn-csc.dll>` with a .NET 6-compatible Roslyn compiler and the installed game's MelonLoader interop assemblies. The script also accepts `-GameDir` and `-RuntimeDir`. Output goes to `dist`.
+
+</details>
+
+## Feedback & Bug Reports
+
+Share feedback or report a problem in [GitHub Issues](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/issues). For bug reports, include your game, mod, and MelonLoader versions, the steps to reproduce the issue, and the relevant excerpt from `MelonLoader/Latest.log`.
+
