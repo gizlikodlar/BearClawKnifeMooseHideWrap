@@ -104,11 +104,24 @@ Clothing bonuses below are at full condition.
 
 ## Requirements & Platform Compatibility
 
-- **The Long Dark** on Steam for Windows, Survival mode.
-- **Tales from the Far Territory** must be owned on the active Steam account and installed.
-- **MelonLoader 0.7.3** with **.NET 6**.
-- **DeveloperConsole** is optional and only needed for the console commands below.
-- **Epic Games Store** is currently unsupported. Support may be added in the future.
+### Required
+
+| Component | Version or compatibility | Official download |
+| --- | --- | --- |
+| The Long Dark | Steam for Windows, Survival mode. Tested on v2.60 (Steam build 26450964). | [Steam store](https://store.steampowered.com/app/305620/The_Long_Dark/) |
+| Tales from the Far Territory | Must be owned on the active Steam account and installed. | [Steam DLC page](https://store.steampowered.com/app/2091330/The_Long_Dark_Tales_from_the_Far_Territory/) |
+| MelonLoader | 0.7.3 | [MelonLoader v0.7.3](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3) |
+| .NET runtime | .NET 6 for Windows x64. Tested on 6.0.36. | [Microsoft .NET 6 downloads](https://dotnet.microsoft.com/en-us/download/dotnet/6.0) |
+
+**No additional mods are required beyond MelonLoader.**
+
+### Optional console setup
+
+[DeveloperConsole v1.8.8](https://github.com/DigitalzombieTLD/TLD-Developer-Console/releases/tag/v1.8.8) provides F1 access to the optional commands below. This version of DeveloperConsole uses [ModSettings v2.2.5](https://github.com/DigitalzombieTLD/ModSettings/releases/tag/v2.2.5). Normal gameplay, including bear claw harvesting and crafting, works without either add-on.
+
+### Platform compatibility
+
+Steam for Windows is supported. The Epic Games Store version is currently unsupported. Support may be added in the future.
 
 The mod uses the game's own Steam DLC ownership and availability checks. All mod features stay disabled until both checks succeed. Disabling the Cougar in Survival does not affect DLC verification.
 
