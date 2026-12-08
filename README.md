@@ -27,6 +27,8 @@ Tales from the Far Territory DLC ownership is required.
 - Each bear yields at most one claw across both methods. An already collected claw shows `0 / 0 units`.
 - The roll and collection state are saved with the carcass.
 
+<img src="docs/screenshots/bear-claw.jpg" alt="Bear Claw selected in the in-game backpack" width="760">
+
 <img src="docs/screenshots/bear-claw-harvest.jpg" alt="Bear Claw row in the bear carcass harvesting menu" width="760">
 
 ### Bear Claw Knife
@@ -34,6 +36,8 @@ Tales from the Far Territory DLC ownership is required.
 - Uses the original Cougar Claw Knife gameplay stats and animations.
 - Craft it at a **Forge** and use it for animal harvesting and wolf struggles.
 - Sharpen it with a **Whetstone**. Salvaging the knife returns the Bear Claw.
+
+<img src="docs/screenshots/bear-claw-knife.jpg" alt="Bear Claw Knife selected in the in-game backpack" width="760">
 
 <img src="docs/screenshots/bear-claw-knife-harvest.jpg" alt="Bear Claw Knife in hand during carcass harvesting" width="410"> <img src="docs/screenshots/bear-claw-knife-wolf-picker.jpg" alt="Bear Claw Knife in the Puncture slot during a wolf struggle" width="410">
 
