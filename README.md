@@ -1,9 +1,9 @@
 # Bear Claw Knife & Moose Hide Wrap
 
-[![Steam](https://img.shields.io/badge/Platform-Steam-171a21?logo=steam)](#requirements--platform-compatibility)
-[![v0.9.28](https://img.shields.io/badge/Version-v0.9.28-2f6feb)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/tag/v0.9.28)
-[![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3-3c804f)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3)
-[![TFTFT Required](https://img.shields.io/badge/TFTFT-Required-b56a2b)](#requirements--platform-compatibility)
+[![Steam](docs/badges/steam.svg)](#requirements--platform-compatibility)
+[![v0.9.28](docs/badges/version.svg)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/tag/v0.9.28)
+[![MelonLoader](docs/badges/melonloader.svg)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3)
+[![TFTFT Required](docs/badges/tftft-required.svg)](#requirements--platform-compatibility)
 
 Enjoy the benefits of the Cougar Claw Knife and Cougar Hide Wrap without having to hunt cougars.
 
@@ -39,7 +39,13 @@ Tales from the Far Territory DLC ownership is required.
 
 <img src="docs/screenshots/bear-claw-knife.jpg" alt="Bear Claw Knife selected in the in-game backpack" width="760">
 
-<img src="docs/screenshots/bear-claw-knife-harvest.jpg" alt="Bear Claw Knife in hand during carcass harvesting" width="410"> <img src="docs/screenshots/bear-claw-knife-wolf-picker.jpg" alt="Bear Claw Knife in the Puncture slot during a wolf struggle" width="410">
+<details>
+<summary>See the knife in harvesting and wolf struggles</summary>
+
+<img src="docs/screenshots/bear-claw-knife-harvest.jpg" alt="Bear Claw Knife in hand during carcass harvesting" width="410">
+<img src="docs/screenshots/bear-claw-knife-wolf-picker.jpg" alt="Bear Claw Knife in the Puncture slot during a wolf struggle" width="410">
+
+</details>
 
 ### Moose Hide Wrap
 
@@ -104,7 +110,7 @@ Clothing bonuses below are at full condition.
 
 ## Requirements & Platform Compatibility
 
-### Required
+### Required Dependencies
 
 | Component | Version or compatibility | Official download |
 | --- | --- | --- |
@@ -115,7 +121,7 @@ Clothing bonuses below are at full condition.
 
 **No additional mods are required beyond MelonLoader.**
 
-### Optional console setup
+### Optional Mods
 
 [DeveloperConsole v1.8.8](https://github.com/DigitalzombieTLD/TLD-Developer-Console/releases/tag/v1.8.8) provides F1 access to the optional commands below. This version of DeveloperConsole uses [ModSettings v2.2.5](https://github.com/DigitalzombieTLD/ModSettings/releases/tag/v2.2.5). Normal gameplay, including bear claw harvesting and crafting, works without either add-on.
 
@@ -123,13 +129,19 @@ Clothing bonuses below are at full condition.
 
 Steam for Windows is supported. The Epic Games Store version is currently unsupported. Support may be added in the future.
 
-The mod uses the game's own Steam DLC ownership and availability checks. All mod features stay disabled until both checks succeed. Disabling the Cougar in Survival does not affect DLC verification.
+The mod uses the game's own Steam DLC ownership and availability checks. All mod features stay disabled until both checks succeed. The mod supports Survival with Cougar ON or Cougar OFF. Live Survival tests verified Cougar OFF. The DLC checks and mod registration have no dependency on the Cougar setting. A separate live Cougar ON run was not verified.
+
+## Uninstallation
+
+1. Close the game and back up your Survival saves.
+2. In Steam, open **Manage → Browse local files** for The Long Dark and remove `Mods/BearClawKnifeMooseHideWrap.dll`.
+3. Keep the backup if you continue a modded save. Opening and resaving it with the mod or DLC disabled can remove custom items and bear claw harvest state.
 
 ## Save Compatibility
 
 You can use the mod in an existing Survival save. Mod items use persistent gear IDs, and the bear's claw state is stored with the carcass.
 
-**Back up any save containing mod items before opening it with the mod or DLC disabled.** The game may skip unavailable items on load. Saving in that state can discard mod items or custom carcass state. Keep the mod and the verified DLC enabled when continuing those saves.
+Keep the mod and verified DLC enabled when continuing a save that contains mod items. See [Uninstallation](#uninstallation) for backing up a save before disabling either.
 
 ## Optional Console Commands
 
@@ -149,7 +161,7 @@ Aliases include `bearknife`, `moosehidewrap`, and `mousewrap`. Full gear IDs are
 
 ## Technical Information & Testing
 
-Tested on **The Long Dark 2.60**, Steam build **26450964** (Windows, IL2CPP x64). See the [changelog](CHANGELOG.md) for version history.
+Tests used the Windows IL2CPP x64 build listed under Required Dependencies. See the [changelog](CHANGELOG.md) for version history.
 
 - **DLC access:** Tested with TFTFT enabled and Cougar disabled. Disabling the DLC in Steam hid the recipes and disabled the commands. A separate simulated ownership denial confirmed the disabled path. An account that never owned the DLC was unavailable for testing.
 - **Harvesting and crafting:** Live Survival tests verified normal claw harvest, quartering with and without an uncollected claw, and inventory delivery from completed Forge and Workbench recipes.
@@ -170,5 +182,4 @@ To build from source, run `Build.ps1 -Compiler <path-to-Roslyn-csc.dll>` with a 
 
 ## Feedback & Bug Reports
 
-Share feedback or report a problem in [GitHub Issues](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/issues). For bug reports, include your game, mod, and MelonLoader versions, the steps to reproduce the issue, and the relevant excerpt from `MelonLoader/Latest.log`.
-
+Report bugs, request features, or share feedback in [GitHub Issues](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/issues). For bug reports, include your game, mod, and MelonLoader versions, the steps to reproduce the issue, and the relevant excerpt from `MelonLoader/Latest.log`.
