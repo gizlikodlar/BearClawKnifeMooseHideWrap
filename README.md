@@ -10,6 +10,14 @@ Adds a rare Bear Claw and two craftable Survival items derived from the Cougar C
 
 Requires the Steam Windows Survival build, ownership of **Tales from the Far Territory** on the active Steam account, the installed DLC content, and MelonLoader 0.7.3 with .NET 6. DeveloperConsole is optional and provides access to the test commands.
 
+### Platform Compatibility
+
+- Steam: Supported.
+- Epic Games Store: Currently not supported.
+- Tales from the Far Territory DLC ownership is required.
+
+Epic Games Store support may be added in the future.
+
 At the main menu the mod checks the game's Steam platform provider and TFTFT configuration. The game's `OptionalContentManager.IsContentOwned` must confirm ownership and `CanUseContent` must confirm availability. Ownership is independent of the Survival Cougar setting. If verification fails, the mod logs the reason and leaves all of its features disabled.
 
 Use the mod and verified DLC when opening a save containing its items. Without registration the game may skip mod items and discard custom carcass state when it rewrites a save. Keep a copy before opening such a save without the DLC or mod.
@@ -17,6 +25,8 @@ Use the mod and verified DLC when opening a save containing its items. Without r
 In a player test on Steam, disabling the DLC removed the mod recipes and console commands. With the DLC enabled, low-condition knives remained visible after dropping and could be picked up. Dropped items and items stored in containers survived a complete game restart. The DLC-disabled test used an account that owns the DLC. A separate simulated ownership denial verified the disabled path.
 
 In a separate Survival test, Bear Claw Knife matched Cougar Claw Knife for native struggle wear and the transition to Ruined. Bear Claw Knife stayed visible at 50% and 0% when dropped through the game's inventory scatter path.
+
+In four live wolf struggles, both knives appeared under Puncture, could be selected, and stayed in inventory afterward. Both went from 60% to 56% in the matched runs and from 1% to Ruined in the low-condition runs.
 
 Download `BearClawKnifeMooseHideWrap.dll` from [Releases](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases) and place it in the Steam game's `Mods` directory.
 
