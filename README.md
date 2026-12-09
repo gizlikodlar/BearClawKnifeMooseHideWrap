@@ -6,12 +6,6 @@
 [![Stars](https://img.shields.io/github/stars/gizlikodlar/BearClawKnifeMooseHideWrap.svg?style=flat&label=Stars&labelColor=41454a&color=925c00)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/stargazers)
 [![Watchers](https://img.shields.io/github/watchers/gizlikodlar/BearClawKnifeMooseHideWrap.svg?style=flat&label=Watchers&labelColor=41454a&color=6741a6)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/watchers)
 
-[![Steam](docs/badges/steam.svg)](#requirements--platform-compatibility)
-[![MelonLoader 0.7.2](docs/badges/melonloader.svg)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2)
-[![TFTFT Required](docs/badges/tftft-required.svg)](#requirements--platform-compatibility)
-
-If you enjoy this mod, consider giving it a ⭐ on GitHub. Watch the repository to get notified about new releases!
-
 Enjoy the benefits of the Cougar Claw Knife and Cougar Hide Wrap without having to hunt cougars.
 
 This mod introduces alternative crafting options for players who prefer to disable the Cougar in their Survival games. Hunt bears for a rare Bear Claw, forge your own Bear Claw Knife, and give moose hides a new purpose by crafting a Moose Hide Wrap.
