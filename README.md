@@ -1,8 +1,8 @@
 # Bear Claw Knife & Moose Hide Wrap
 
 [![Steam](docs/badges/steam.svg)](#requirements--platform-compatibility)
-[![v0.9.29](docs/badges/version.svg)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/tag/v0.9.29)
-[![MelonLoader](docs/badges/melonloader.svg)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3)
+[![v0.9.30](docs/badges/version.svg)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/tag/v0.9.30)
+[![MelonLoader](docs/badges/melonloader.svg)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2)
 [![TFTFT Required](docs/badges/tftft-required.svg)](#requirements--platform-compatibility)
 
 Enjoy the benefits of the Cougar Claw Knife and Cougar Hide Wrap without having to hunt cougars.
@@ -55,11 +55,15 @@ Tales from the Far Territory DLC ownership is required.
 
 <img src="docs/screenshots/moose-hide-wrap.jpg" alt="Moose Hide Wrap equipped and selected in the clothing screen" width="760">
 
+## Crafting Notifications
+
+The standard crafting operation shows the Crafted notification when a recipe produces its finished output. This applies to vanilla and mod recipes that use the standard crafting operation. A manual Moose Hide Wrap test confirmed that partial work shows no Crafted notification and completion shows it once.
+
 ## Harvesting Items
 
-The inventory **Harvest** action shows the materials you will recover. The item's actual condition when you start the action determines the payout. An item at 99.9% follows the below-100% rules even if the UI rounds its condition to 100%.
+The inventory **Harvest** action shows the materials you will recover. The condition at the start of the action determines the payout. Moose Hide Wrap uses a 0.05 percentage-point tolerance for native rounding at full condition. A wrap at 99.9% follows the worn rule even if the UI displays 100%.
 
-| Item | At exactly 100% | Below 100%, including Ruined |
+| Item | At full condition | Worn or Ruined |
 | --- | --- | --- |
 | Bear Claw Knife | 1 Bear Claw and 1 Scrap Metal | 1 Scrap Metal |
 | Moose Hide Wrap | 1 Cured Moose Hide | 2 Cured Leather |
@@ -113,7 +117,7 @@ Clothing bonuses below are at full condition.
 
 ## Installation
 
-1. Install [MelonLoader 0.7.3](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3) for your Steam copy of **The Long Dark**. Start the game once so MelonLoader creates the `Mods` folder, then close it.
+1. Install [MelonLoader 0.7.2](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2) for your Steam copy of **The Long Dark**. Start the game once so MelonLoader creates the `Mods` folder, then close it.
 2. Download [`BearClawKnifeMooseHideWrap.dll`](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/latest/download/BearClawKnifeMooseHideWrap.dll).
 3. In your Steam Library, right-click **The Long Dark**, then select **Manage → Browse local files**. Put the DLL in the game's `Mods` folder.
 4. Start **Survival**. Both recipes are unlocked from the start, including in games with the Cougar disabled.
@@ -126,7 +130,7 @@ Clothing bonuses below are at full condition.
 | --- | --- | --- |
 | The Long Dark | Steam for Windows, Survival mode. Tested on v2.61 (Steam build 27218006). | [Steam store](https://store.steampowered.com/app/305620/The_Long_Dark/) |
 | Tales from the Far Territory | Must be owned on the active Steam account and installed. | [Steam DLC page](https://store.steampowered.com/app/2091330/The_Long_Dark_Tales_from_the_Far_Territory/) |
-| MelonLoader | 0.7.3 | [MelonLoader v0.7.3](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3) |
+| MelonLoader | 0.7.2 | [MelonLoader v0.7.2](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2) |
 | .NET runtime | .NET 6 for Windows x64. Tested on 6.0.36. | [Microsoft .NET 6 downloads](https://dotnet.microsoft.com/en-us/download/dotnet/6.0) |
 
 **No additional mods are required beyond MelonLoader.**

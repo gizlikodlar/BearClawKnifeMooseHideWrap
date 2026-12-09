@@ -40,7 +40,8 @@ namespace BearClawKnifeMooseHideWrap
             return item.m_GearItemData.name switch
             {
                 KnifeData => AtFullCondition(item) ? fullKnife : wornKnife,
-                WrapData => AtFullCondition(item) ? fullWrap : wornWrap,
+                // Full clothing can drift slightly below 100% during native condition updates.
+                WrapData => item.GetNormalizedCondition() >= 0.9995f ? fullWrap : wornWrap,
                 _ => null
             };
         }

@@ -9,7 +9,7 @@ $interop = Join-Path $GameDir 'MelonLoader\Il2CppAssemblies'
 $loader = Join-Path $GameDir 'MelonLoader\net6'
 $refs = @(
     'System.Private.CoreLib.dll', 'System.Runtime.dll', 'System.Collections.dll',
-    'System.Runtime.InteropServices.dll', 'System.Text.Json.dll', 'netstandard.dll'
+    'System.Runtime.InteropServices.dll', 'System.Text.Json.dll', 'System.Threading.Tasks.Parallel.dll', 'netstandard.dll'
 ) | ForEach-Object { Join-Path $RuntimeDir $_ }
 $refs += @('MelonLoader.dll', 'Il2CppInterop.Runtime.dll', '0Harmony.dll') |
     ForEach-Object { Join-Path $loader $_ }
@@ -18,7 +18,7 @@ $refs += @(
     'Il2CppTLD.OptionalContent.dll', 'Il2CppTLD.Platform.dll',
     'Il2CppTLD.IntBackedUnit.dll', 'Unity.Addressables.dll', 'Unity.ResourceManager.dll',
     'UnityEngine.CoreModule.dll', 'UnityEngine.InputLegacyModule.dll',
-    'UnityEngine.IMGUIModule.dll', 'UnityEngine.PhysicsModule.dll', 'UnityEngine.TextRenderingModule.dll', 'Unity.Timeline.dll'
+    'UnityEngine.IMGUIModule.dll', 'UnityEngine.VideoModule.dll', 'UnityEngine.PhysicsModule.dll', 'UnityEngine.TextRenderingModule.dll', 'Unity.Timeline.dll'
 ) | ForEach-Object { Join-Path $interop $_ }
 
 $output = Join-Path $PSScriptRoot 'dist'

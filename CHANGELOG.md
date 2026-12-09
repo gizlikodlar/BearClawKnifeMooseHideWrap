@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.30
+
+- Prepare mod textures during the game intro using parallel managed pixel processing. Keep the original intro and wait for asset registration before opening Survival.
+- Match the Moose Hide Wrap harvest preview and payout at full condition and below full condition.
+- Show Crafted once when the standard crafting operation produces finished output. A manual Moose Hide Wrap test verified the partial and completed sessions.
+
 ## 0.9.29
 
 - Support The Long Dark 2.61 by updating the native item deserialization call. The startup check continues to verify restored item condition and carcass state.

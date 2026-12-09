@@ -21,7 +21,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceLocations;
 using Object = UnityEngine.Object;
 
-[assembly: MelonInfo(typeof(BearClawKnifeMooseHideWrap.BearClawMod), "Bear Claw Knife & Moose Hide Wrap", "0.9.29", "BearClawKnifeMooseHideWrap")]
+[assembly: MelonInfo(typeof(BearClawKnifeMooseHideWrap.BearClawMod), "Bear Claw Knife & Moose Hide Wrap", "0.9.30", "BearClawKnifeMooseHideWrap")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: HarmonyDontPatchAll]
 
@@ -48,21 +48,144 @@ namespace BearClawKnifeMooseHideWrap
         private const string WrapCoverflowKey = "CLTH_HED_CVR_MooseHideWrap";
         private static readonly string[] PaperDollVariants = { "", "_dmg", "_F", "_dmg_F", "_blend", "_blend_F" };
         private static readonly Dictionary<int, (Material Original, Material Private, Texture OriginalTexture)> WornMaterials = new();
+        private readonly System.Diagnostics.Stopwatch startupClock = new();
         private bool started;
+        private static BearClawMod startupOwner;
+        private bool startupComplete;
+        private bool introObserved;
+        private RenderTexture heldLogo;
+        private Panel_MainMenu pendingSurvivalMenu;
         private Panel_Clothing wornPanel;
         private ClothingSlot wornWrapSlot;
         internal static bool Ready => ready;
 
+        public override void OnInitializeMelon()
+        {
+            startupOwner = this;
+            PatchStartupMenu(nameof(Panel_MainMenu.OnSandbox), nameof(WaitBeforeOpeningSurvival));
+            PatchStartupMenu(nameof(Panel_MainMenu.UpdateFading), nameof(WaitBeforeFadingInMenu));
+            HarmonyInstance.Patch(AccessTools.Method(typeof(Panel_MainMenu), nameof(Panel_MainMenu.ShouldDisableMainMenuButtons)),
+                postfix: new HarmonyMethod(typeof(BearClawMod), nameof(DisableMenuDuringStartup)));
+        }
+
+        private void PatchStartupMenu(string method, string prefix) =>
+            HarmonyInstance.Patch(AccessTools.Method(typeof(Panel_MainMenu), method),
+                prefix: new HarmonyMethod(typeof(BearClawMod), prefix));
 
         public override void OnSceneWasUnloaded(int buildIndex, string sceneName) => ClawHarvest.Prune();
+
+        private static bool WaitBeforeOpeningSurvival(Panel_MainMenu __instance)
+        {
+            var mod = startupOwner;
+            if (mod == null || mod.startupComplete) return true;
+            mod.pendingSurvivalMenu = __instance;
+            return false;
+        }
+
+        private static bool WaitBeforeFadingInMenu() =>
+            startupOwner == null || startupOwner.startupComplete || !startupOwner.introObserved || MoviePlayer.IsPlaying();
+
+        private static void DisableMenuDuringStartup(ref bool __result)
+        {
+            if (startupOwner != null && startupOwner.started && !startupOwner.startupComplete)
+                __result = true;
+        }
 
         public override void OnUpdate()
         {
             if (ready) UpdateWornWrap();
-            if (started || !InterfaceManager.IsMainMenuEnabled()) return;
+            if (startupComplete && pendingSurvivalMenu)
+            {
+                var menu = pendingSurvivalMenu;
+                pendingSurvivalMenu = null;
+                if (InterfaceManager.IsMainMenuEnabled()) menu.OnSandbox();
+            }
+            if (startupComplete) return;
+
+            var mainMenu = InterfaceManager.GetPanel<Panel_MainMenu>();
+            if (!mainMenu) return;
+            if (MoviePlayer.IsPlaying())
+            {
+                introObserved |= MoviePlayer.m_Filename?.IndexOf("intro_cards", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (!introObserved) return;
+                CaptureLogo();
+            }
+            else if (!introObserved && (!mainMenu.m_PlayedIntroMovie || mainMenu.ShouldDisableMainMenuButtons()))
+            {
+                return;
+            }
+
+            if (started) return;
             started = true;
-            MelonCoroutines.Start(InitializeWithEntitlement());
+            startupClock.Start();
+            StartupTiming("Initialization requested");
+            MelonCoroutines.Start(CompleteStartup());
         }
+
+        private void CaptureLogo()
+        {
+            if (heldLogo) return;
+            var player = MoviePlayer.m_Player;
+            if (!player || !player.texture || player.length <= 0 || player.time < player.length * 0.84)
+                return;
+            var frame = player.texture;
+            heldLogo = new RenderTexture(frame.width, frame.height, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(frame, heldLogo);
+            StartupTiming("Captured the intro logo frame");
+        }
+
+        public override void OnGUI()
+        {
+            if (startupComplete || !heldLogo || MoviePlayer.IsPlaying() || Event.current.type != EventType.Repaint) return;
+            var previous = GUI.depth;
+            GUI.depth = int.MinValue;
+            var viewport = new Rect(0, 0, Screen.width, Screen.height);
+            GUI.DrawTexture(viewport, Texture2D.blackTexture);
+            GUI.DrawTexture(viewport, heldLogo, ScaleMode.ScaleToFit, false);
+            GUI.depth = previous;
+        }
+
+        private IEnumerator CompleteStartup()
+        {
+            var operations = new Stack<IEnumerator>();
+            operations.Push(InitializeWithEntitlement());
+            try
+            {
+                while (operations.Count != 0)
+                {
+                    var operation = operations.Peek();
+                    bool more;
+                    try { more = operation.MoveNext(); }
+                    catch (Exception exception)
+                    {
+                        LoggerInstance.Error($"Mod startup failed: {exception}");
+                        break;
+                    }
+                    if (!more)
+                    {
+                        (operations.Pop() as IDisposable)?.Dispose();
+                        continue;
+                    }
+                    if (operation.Current is IEnumerator nested) operations.Push(nested);
+                    else yield return operation.Current;
+                }
+            }
+            finally
+            {
+                while (operations.Count != 0) (operations.Pop() as IDisposable)?.Dispose();
+                startupComplete = true;
+                if (heldLogo)
+                {
+                    heldLogo.Release();
+                    Object.Destroy(heldLogo);
+                    heldLogo = null;
+                }
+                StartupTiming("Released the main menu");
+            }
+        }
+
+        private void StartupTiming(string stage) =>
+            LoggerInstance.Msg($"Startup: {stage} at {startupClock.Elapsed.TotalMilliseconds:F0} ms, movie playing={MoviePlayer.IsPlaying()}.");
 
         private IEnumerator InitializeWithEntitlement()
         {
@@ -81,6 +204,7 @@ namespace BearClawKnifeMooseHideWrap
                 {
                     LoggerInstance.Msg("Tales from the Far Territory ownership and availability verified by the game's Steam OptionalContentManager.");
                     HarmonyInstance.PatchAll(typeof(BearClawMod).Assembly);
+                    StartupTiming("Harmony patches installed");
                     yield return Initialize();
                     yield break;
                 }
@@ -149,6 +273,7 @@ namespace BearClawKnifeMooseHideWrap
                 templates.Add(key, handle.Result);
             }
 
+            StartupTiming("Native prefab references loaded");
             var originals = new List<BlueprintData>();
             foreach (string key in new[] { "BLUEPRINT_GEAR_CougarClawKnife", "BLUEPRINT_GEAR_CougarWrap" })
             {
@@ -162,6 +287,7 @@ namespace BearClawKnifeMooseHideWrap
                 originals.Add(handle.Result);
             }
 
+            StartupTiming("Native recipe references loaded");
             var preview = AssetHelper.SafeLoadAssetAsync<Texture2D>("CLTH_HED_CVR_CougarWrap", false);
             while (preview.IsValid() && !preview.IsDone) yield return null;
             var previewTexture = preview.IsValid() && preview.Status == AsyncOperationStatus.Succeeded ? preview.Result : null;
@@ -179,61 +305,67 @@ namespace BearClawKnifeMooseHideWrap
                     LoggerInstance.Warning($"Clothing source texture unavailable: {SourcePaperDoll}{suffix}");
             }
 
-            try
-            {
-                Register(templates, originals, paperDoll, previewTexture, damagedPreviewTexture);
-            }
-            catch (Exception exception)
-            {
-                LoggerInstance.Error(exception.ToString());
-            }
+            yield return Register(templates, originals, paperDoll, previewTexture, damagedPreviewTexture);
+            StartupTiming("Items and recipes ready including startup self-tests");
         }
 
-        private void Register(Dictionary<string, GameObject> templates, List<BlueprintData> originals, Dictionary<string, Texture2D> paperDoll, Texture2D previewTexture, Texture2D damagedPreviewTexture)
+        private IEnumerator Register(Dictionary<string, GameObject> templates, List<BlueprintData> originals, Dictionary<string, Texture2D> paperDoll, Texture2D previewTexture, Texture2D damagedPreviewTexture)
         {
+            StartupTiming("Native clothing textures loaded");
             var root = new GameObject("BearClawKnifeMooseHideWrap templates");
             root.SetActive(false);
             Object.DontDestroyOnLoad(root);
             templateRoot = root.transform;
             locations = new ResourceLocationMap(ProviderId, 12);
 
-            GearItem claw = CreateItem(templates[ItemDefinitions.CougarClaw], ItemDefinitions.BearClaw,
-                "Bear Claw", "A thick, curved claw harvested from a bear.");
+            GearItem claw = null;
+            yield return CreateItem(templates[ItemDefinitions.CougarClaw], ItemDefinitions.BearClaw,
+                "Bear Claw", "A thick, curved claw harvested from a bear.", item => claw = item);
+            StartupTiming("Bear Claw prefab and art completed");
             var cougarKnifePrefab = templates["GEAR_CougarClawKnife"];
             cougarKnifeTimelineSource = cougarKnifePrefab.GetComponent<GearItem>();
-            GearItem knife = CreateItem(cougarKnifePrefab, ItemDefinitions.BearClawKnife,
-                "Bear Claw Knife", "A bear claw bound to a carved wooden handle.");
+            GearItem knife = null;
+            yield return CreateItem(cougarKnifePrefab, ItemDefinitions.BearClawKnife,
+                "Bear Claw Knife", "A bear claw bound to a carved wooden handle.", item => knife = item);
+            StartupTiming("Bear Claw Knife prefab and art completed");
             var cloakSurface = FindSurface(templates["GEAR_MooseHideCloak"]);
             var bagSurface = FindSurface(templates["GEAR_MooseHideBag"]);
             var peltSurface = FindSurface(templates[ItemDefinitions.MooseHideDried]);
             LoggerInstance.Msg($"Moose texture references: cloak={cloakSurface?.name}, satchel={bagSurface?.name}, cured hide={peltSurface?.name}.");
             var donor = peltSurface ? peltSurface : cloakSurface;
             if (!donor) throw new InvalidOperationException("No native moose fur texture was available.");
-            mooseFur = new MooseFurArt(donor);
+            mooseFur = new MooseFurArt();
+            yield return mooseFur.PrepareDonor(donor);
             if (previewTexture)
             {
-                var coverflow = mooseFur.Apply(previewTexture);
+                Texture2D coverflow = null;
+                yield return mooseFur.Apply(previewTexture, false, texture => coverflow = texture);
                 coverflow.hideFlags |= HideFlags.DontUnloadUnusedAsset;
                 AddAsset(WrapCoverflowKey, coverflow);
                 if (damagedPreviewTexture)
                 {
-                    var damagedCoverflow = mooseFur.Apply(damagedPreviewTexture);
+                    Texture2D damagedCoverflow = null;
+                    yield return mooseFur.Apply(damagedPreviewTexture, false, texture => damagedCoverflow = texture);
                     damagedCoverflow.hideFlags |= HideFlags.DontUnloadUnusedAsset;
                     AddAsset(WrapCoverflowKey + "_dmg", damagedCoverflow);
                 }
             }
             foreach (var layer in paperDoll)
             {
-                var texture = layer.Key.StartsWith("_blend", StringComparison.Ordinal)
-                    ? layer.Value : mooseFur.Apply(layer.Value);
+                var texture = layer.Value;
+                if (!layer.Key.StartsWith("_blend", StringComparison.Ordinal))
+                    yield return mooseFur.Apply(layer.Value, false, result => texture = result);
                 if (texture != layer.Value)
                     texture.hideFlags |= HideFlags.DontUnloadUnusedAsset;
                 AddAsset(WrapPaperDollKey + layer.Key, texture);
                 LoggerInstance.Msg($"Registered worn texture {WrapPaperDollKey}{layer.Key}: {layer.Value.name} -> {texture.name}.");
             }
-            GearItem wrap = CreateItem(templates["GEAR_CougarWrap"], ItemDefinitions.MooseHideWrap,
-                "Moose Hide Wrap", "A hood made from cured moose hide, with long sides to cover the ears.");
+            StartupTiming("Moose clothing textures composed");
+            GearItem wrap = null;
+            yield return CreateItem(templates["GEAR_CougarWrap"], ItemDefinitions.MooseHideWrap,
+                "Moose Hide Wrap", "A hood made from cured moose hide, with long sides to cover the ears.", item => wrap = item);
 
+            StartupTiming("Moose Hide Wrap prefab and art completed");
             ItemDefinitions.ConfigureWrapRepair(wrap.GetComponent<Repairable>(), templates["GEAR_BearSkinCoat"].GetComponent<Repairable>(),
                 templates[ItemDefinitions.MooseHideDried].GetComponent<GearItem>(), templates[ItemDefinitions.GutDried].GetComponent<GearItem>());
             var sourceKnife = templates["GEAR_CougarClawKnife"].GetComponent<GearItem>();
@@ -260,8 +392,11 @@ namespace BearClawKnifeMooseHideWrap
             uConsole.RegisterCommand("bearclaw_add", "Add Bear Claw gear by ID", new Action(AddCommand));
             uConsole.RegisterCommand("bearclaw_check", "Check registered gear and recipes", new Action(() => CheckCommand(false)));
             LoggerInstance.Msg("Registered Bear Claw, Bear Claw Knife, Moose Hide Wrap, and both recipes.");
+            StartupTiming("Starting item and recipe self-tests");
             CheckCommand(true);
+            StartupTiming("Item and recipe self-tests completed");
             CheckCarcassRoundTrip();
+            StartupTiming("Carcass self-test completed");
         }
 
         private void CheckKnifeTimings(GearItem original, GearItem knife)
@@ -284,7 +419,7 @@ namespace BearClawKnifeMooseHideWrap
                 LoggerInstance.Msg($"Knife timing matches Cougar Claw Knife: meat={harvest.m_HarvestMeatMinutesPerKG} min/kg, frozen meat={harvest.m_HarvestFrozenMeatMinutesPerKG} min/kg, hide={harvest.m_HarvestHideMinutesPerUnit} min/unit, gut={harvest.m_HarvestGutMinutesPerUnit} min/unit, sharpening={sharpen.m_DurationMinutesMin}-{sharpen.m_DurationMinutesMax} min, crafting time modifier={craft.m_CraftingAndRepairTimeModifier}.");
         }
 
-        private GearItem CreateItem(GameObject original, string id, string name, string description)
+        private IEnumerator CreateItem(GameObject original, string id, string name, string description, Action<GearItem> complete)
         {
             var prefab = Object.Instantiate(original, templateRoot);
             prefab.name = id;
@@ -321,10 +456,20 @@ namespace BearClawKnifeMooseHideWrap
             data.m_CoverFlowBlendTexture = sourceData.m_CoverFlowBlendTexture;
             data.m_CoverFlowOpenedTexture = sourceData.m_CoverFlowOpenedTexture;
 
+            StartupTiming($"{id} prefab clone and metadata built");
             bool knife = id == ItemDefinitions.BearClawKnife;
-            if (knife || id == ItemDefinitions.BearClaw) ApplyRuntimeMaterials(original, prefab, id);
-            var selectedIcon = (knife || id == ItemDefinitions.BearClaw) ? RuntimeArt.TintClaw(sourceIcon, knife) :
-                id == ItemDefinitions.MooseHideWrap ? mooseFur.Apply(sourceIcon) : sourceIcon;
+            Texture2D selectedIcon = null;
+            if (knife || id == ItemDefinitions.BearClaw)
+            {
+                yield return ApplyRuntimeMaterials(original, prefab, id);
+                StartupTiming($"{id} claw materials ready");
+                yield return RuntimeArt.TintClaw(sourceIcon, knife, false, result => selectedIcon = result);
+            }
+            else
+            {
+                yield return mooseFur.Apply(sourceIcon, false, result => selectedIcon = result);
+            }
+            StartupTiming($"{id} icon texture ready");
             var icon = ScriptableObject.CreateInstance<GearItemInventoryIconSimpleData>();
             icon.m_Icon = selectedIcon;
             data.m_IconData = icon;
@@ -338,7 +483,8 @@ namespace BearClawKnifeMooseHideWrap
                     throw new InvalidOperationException("Moose Hide Wrap clothing component unavailable.");
                 customClothing.m_PaperDollTextureName = WrapPaperDollReference(originalClothing.m_PaperDollTextureName);
                 customClothing.m_PaperDollBlendmapName = WrapPaperDollReference(originalClothing.m_PaperDollBlendmapName);
-                ApplyWrapMaterials(prefab);
+                yield return ApplyWrapMaterials(prefab);
+                StartupTiming($"{id} wrap materials ready");
                 if (Assets.ContainsKey(WrapCoverflowKey))
                     LoggerInstance.Msg("Moose Hide Wrap right preview uses the native Cougar Wrap damage artwork and blend.");
             }
@@ -355,7 +501,7 @@ namespace BearClawKnifeMooseHideWrap
             AddAsset(id, prefab);
             AddAsset(prefabKey, prefab);
             AddAsset(data.name, data);
-            return item;
+            complete(item);
         }
 
         private static Texture FindSurface(GameObject prefab)
@@ -366,7 +512,7 @@ namespace BearClawKnifeMooseHideWrap
             return null;
         }
 
-        private void ApplyWrapMaterials(GameObject prefab)
+        private IEnumerator ApplyWrapMaterials(GameObject prefab)
         {
             var copies = new Dictionary<int, Material>();
             foreach (var renderer in prefab.GetComponentsInChildren<Renderer>(true))
@@ -381,11 +527,11 @@ namespace BearClawKnifeMooseHideWrap
                     {
                         var originalTexture = original.mainTexture;
                         material = new Material(original) { name = "MooseHideWrap_" + original.name };
-                        material.mainTexture = mooseFur.Apply(originalTexture, atlas: true);
+                        yield return mooseFur.Apply(originalTexture, true, texture => material.mainTexture = texture);
                         foreach (string property in material.GetTexturePropertyNames())
                             if (property.Equals("_DamageTex", StringComparison.OrdinalIgnoreCase) || property.Equals("_DmgTex", StringComparison.OrdinalIgnoreCase))
                                 if (original.GetTexture(property) is Texture damageTexture && damageTexture)
-                                    material.SetTexture(property, mooseFur.Apply(damageTexture, atlas: true));
+                                    yield return mooseFur.Apply(damageTexture, true, texture => material.SetTexture(property, texture));
                         if (material.mainTexture == originalTexture || original.mainTexture != originalTexture)
                             throw new InvalidOperationException("Wrap material isolation failed.");
                         copies.Add(original.GetInstanceID(), material);
@@ -613,7 +759,7 @@ namespace BearClawKnifeMooseHideWrap
             }
         }
 
-        private void ApplyRuntimeMaterials(GameObject original, GameObject prefab, string id)
+        private IEnumerator ApplyRuntimeMaterials(GameObject original, GameObject prefab, string id)
         {
             var sourceMeshes = original.GetComponentsInChildren<MeshFilter>(true);
             var cloneMeshes = prefab.GetComponentsInChildren<MeshFilter>(true);
@@ -636,6 +782,7 @@ namespace BearClawKnifeMooseHideWrap
             var materials = new Dictionary<int, Material>();
             int tinted = 0;
 
+
             bool knife = id == ItemDefinitions.BearClawKnife;
             for (int i = 0; i < clones.Length; i++)
             {
@@ -651,7 +798,7 @@ namespace BearClawKnifeMooseHideWrap
                         materials.Add(source.GetInstanceID(), material);
                         if (source.mainTexture)
                         {
-                            material.mainTexture = RuntimeArt.TintClaw(source.mainTexture, knife, atlas: true);
+                            yield return RuntimeArt.TintClaw(source.mainTexture, knife, true, texture => material.mainTexture = texture);
                             tinted++;
                         }
                     }
