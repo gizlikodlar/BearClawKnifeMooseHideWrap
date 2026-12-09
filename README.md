@@ -194,3 +194,7 @@ To build from source, run `Build.ps1 -Compiler <path-to-Roslyn-csc.dll>` with a 
 ## Feedback & Bug Reports
 
 Report bugs, request features, or share feedback in [GitHub Issues](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/issues). For bug reports, include your game, mod, and MelonLoader versions, the steps to reproduce the issue, and the relevant excerpt from `MelonLoader/Latest.log`.
+
+## License
+
+The mod is free for personal use. Modification, redistribution, and commercial use require prior written permission, subject to the permissions and exceptions in the license. Ordinary monetization of gameplay videos and streams is permitted. See [LICENSE](LICENSE).
