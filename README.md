@@ -1,14 +1,14 @@
 # Bear Claw Knife & Moose Hide Wrap
 
-[![Steam](docs/badges/steam.svg)](#requirements--platform-compatibility)
-[![v0.9.30](docs/badges/version.svg)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/tag/v0.9.30)
-[![MelonLoader](docs/badges/melonloader.svg)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2)
-[![TFTFT Required](docs/badges/tftft-required.svg)](#requirements--platform-compatibility)
-
+[![Version](https://img.shields.io/github/v/release/gizlikodlar/BearClawKnifeMooseHideWrap.svg?style=flat&label=Version&labelColor=41454a&color=28679b)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/latest)
 [![Total Downloads](https://img.shields.io/github/downloads/gizlikodlar/BearClawKnifeMooseHideWrap/BearClawKnifeMooseHideWrap.dll.svg?style=flat&label=Total%20Downloads&labelColor=41454a&color=18743a&displayAssetName=false)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases)
 [![Latest Downloads](https://img.shields.io/github/downloads/gizlikodlar/BearClawKnifeMooseHideWrap/latest/BearClawKnifeMooseHideWrap.dll.svg?style=flat&label=Latest%20Downloads&labelColor=41454a&color=28679b&displayAssetName=false)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/latest)
 [![Stars](https://img.shields.io/github/stars/gizlikodlar/BearClawKnifeMooseHideWrap.svg?style=flat&label=Stars&labelColor=41454a&color=925c00)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/stargazers)
 [![Watchers](https://img.shields.io/github/watchers/gizlikodlar/BearClawKnifeMooseHideWrap.svg?style=flat&label=Watchers&labelColor=41454a&color=6741a6)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/watchers)
+
+[![Steam](docs/badges/steam.svg)](#requirements--platform-compatibility)
+[![MelonLoader](docs/badges/melonloader.svg)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2)
+[![TFTFT Required](docs/badges/tftft-required.svg)](#requirements--platform-compatibility)
 
 If you enjoy this mod, consider giving it a ⭐ on GitHub. Watch the repository to get notified about new releases!
 
