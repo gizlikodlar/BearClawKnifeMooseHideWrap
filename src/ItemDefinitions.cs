@@ -16,6 +16,8 @@ namespace BearClawKnifeMooseHideWrap
         internal const string CougarHideDried = "GEAR_CougarHideDried";
         internal const string MooseHideDried = "GEAR_MooseHideDried";
         internal const string GutDried = "GEAR_GutDried";
+        internal const string ScrapMetal = "GEAR_ScrapMetal";
+        internal const string CuredLeather = "GEAR_LeatherDried";
 
         internal static BlueprintData CreateRecipe(
             BlueprintData source, GearItem result, string originalIngredient, GearItem replacement)
@@ -57,37 +59,6 @@ namespace BearClawKnifeMooseHideWrap
             recipe.m_AppearsInStoryOnly = false;
             recipe.m_AppearsInSurvivalOnly = true;
             return recipe;
-        }
-
-        internal static void ReplaceSalvage(GearItem item, string originalId, GearItem replacement)
-        {
-            var harvest = item.GetComponent<Harvest>();
-            if (!harvest) harvest = item.gameObject.AddComponent<Harvest>();
-            var source = harvest.m_YieldGear;
-            var counts = harvest.m_YieldGearUnits;
-            int count = source?.Length ?? 0;
-            bool found = false;
-            for (int i = 0; i < count; i++)
-            {
-                if (source[i] && source[i].name == originalId) found = true;
-            }
-
-            int length = count + (found ? 0 : 1);
-            var outputs = new Il2CppReferenceArray<GearItem>(length);
-            var units = new Il2CppStructArray<int>(length);
-            for (int i = 0; i < count; i++)
-            {
-                outputs[i] = source[i] && source[i].name == originalId ? replacement : source[i];
-                units[i] = counts != null && i < counts.Length ? counts[i] : 1;
-            }
-            if (!found)
-            {
-                outputs[count] = replacement;
-                units[count] = 1;
-            }
-            harvest.m_YieldGear = outputs;
-            harvest.m_YieldGearUnits = units;
-            item.m_Harvest = harvest;
         }
 
         internal static void ConfigureWrapRepair(

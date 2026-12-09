@@ -1,7 +1,7 @@
 # Bear Claw Knife & Moose Hide Wrap
 
 [![Steam](docs/badges/steam.svg)](#requirements--platform-compatibility)
-[![v0.9.28](docs/badges/version.svg)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/tag/v0.9.28)
+[![v0.9.29](docs/badges/version.svg)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/tag/v0.9.29)
 [![MelonLoader](docs/badges/melonloader.svg)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3)
 [![TFTFT Required](docs/badges/tftft-required.svg)](#requirements--platform-compatibility)
 
@@ -35,7 +35,7 @@ Tales from the Far Territory DLC ownership is required.
 
 - Uses the original Cougar Claw Knife gameplay stats and animations.
 - Craft it at a **Forge** and use it for animal harvesting and wolf struggles.
-- Sharpen it with a **Whetstone**. Salvaging the knife returns the Bear Claw.
+- Sharpen it with a **Whetstone**. See the [harvest rules](#harvesting-items) for recovered materials.
 
 <img src="docs/screenshots/bear-claw-knife.jpg" alt="Bear Claw Knife selected in the in-game backpack" width="760">
 
@@ -52,9 +52,19 @@ Tales from the Far Territory DLC ownership is required.
 - Provides the same warmth and protection as the Cougar Hide Wrap.
 - Gives cured moose hide another use alongside the Moose-Hide Satchel.
 - Craft it at a **Workbench**. Repair it with **Cured Moose Hide** and **Cured Gut**.
-- Salvaging the wrap returns Cured Moose Hide.
 
 <img src="docs/screenshots/moose-hide-wrap.jpg" alt="Moose Hide Wrap equipped and selected in the clothing screen" width="760">
+
+## Harvesting Items
+
+The inventory **Harvest** action shows the materials you will recover. The item's actual condition when you start the action determines the payout. An item at 99.9% follows the below-100% rules even if the UI rounds its condition to 100%.
+
+| Item | At exactly 100% | Below 100%, including Ruined |
+| --- | --- | --- |
+| Bear Claw Knife | 1 Bear Claw and 1 Scrap Metal | 1 Scrap Metal |
+| Moose Hide Wrap | 1 Cured Moose Hide | 2 Cured Leather |
+
+These rules prevent repeated recovery of rare crafting materials from worn or Ruined gear. Repairing a Moose Hide Wrap to a genuine 100% condition makes it eligible to return its hide again.
 
 ## Item Statistics
 
@@ -114,7 +124,7 @@ Clothing bonuses below are at full condition.
 
 | Component | Version or compatibility | Official download |
 | --- | --- | --- |
-| The Long Dark | Steam for Windows, Survival mode. Tested on v2.60 (Steam build 26450964). | [Steam store](https://store.steampowered.com/app/305620/The_Long_Dark/) |
+| The Long Dark | Steam for Windows, Survival mode. Tested on v2.61 (Steam build 27218006). | [Steam store](https://store.steampowered.com/app/305620/The_Long_Dark/) |
 | Tales from the Far Territory | Must be owned on the active Steam account and installed. | [Steam DLC page](https://store.steampowered.com/app/2091330/The_Long_Dark_Tales_from_the_Far_Territory/) |
 | MelonLoader | 0.7.3 | [MelonLoader v0.7.3](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3) |
 | .NET runtime | .NET 6 for Windows x64. Tested on 6.0.36. | [Microsoft .NET 6 downloads](https://dotnet.microsoft.com/en-us/download/dotnet/6.0) |
@@ -123,7 +133,7 @@ Clothing bonuses below are at full condition.
 
 ### Optional Mods
 
-[DeveloperConsole v1.8.8](https://github.com/DigitalzombieTLD/TLD-Developer-Console/releases/tag/v1.8.8) provides F1 access to the optional commands below. This version of DeveloperConsole uses [ModSettings v2.2.5](https://github.com/DigitalzombieTLD/ModSettings/releases/tag/v2.2.5). Normal gameplay, including bear claw harvesting and crafting, works without either add-on.
+[DeveloperConsole v1.8.8](https://github.com/DigitalzombieTLD/TLD-Developer-Console/releases/tag/v1.8.8) provides F1 access to the optional commands below. DeveloperConsole uses ModSettings. For The Long Dark 2.61, use [ModSettings v2.2.6](https://github.com/DigitalzombieTLD/ModSettings/releases/tag/v2.2.6). Normal gameplay, including bear claw harvesting and crafting, works without either add-on.
 
 ### Platform compatibility
 
@@ -163,10 +173,11 @@ Aliases include `bearknife`, `moosehidewrap`, and `mousewrap`. Full gear IDs are
 
 Tests used the Windows IL2CPP x64 build listed under Required Dependencies. See the [changelog](CHANGELOG.md) for version history.
 
-- **DLC access:** Tested with TFTFT enabled and Cougar disabled. Disabling the DLC in Steam hid the recipes and disabled the commands. A separate simulated ownership denial confirmed the disabled path. An account that never owned the DLC was unavailable for testing.
+- **DLC access:** Tested with TFTFT enabled and Cougar disabled. On 2.61, disabling the DLC in Steam prevented the mod items, recipes, console commands, and harvest hooks from loading. A separate simulated ownership denial confirmed the disabled path. An account that never owned the DLC was unavailable for testing.
 - **Harvesting and crafting:** Live Survival tests verified normal claw harvest, quartering with and without an uncollected claw, and inventory delivery from completed Forge and Workbench recipes.
+- **Item harvesting:** On 2.61, verified both mod items at 100%, 99.9%, 99%, 75%, 50%, 1%, and Ruined, plus cancellation, item switching, and harvesting after a full restart. The six vanilla comparison items retained their outputs.
 - **Condition and saves:** Verified low-condition drops and pickup, including a visible Ruined knife. A player test confirmed that dropped items and items stored in containers survived a complete game restart. The native carcass serializer preserved the three claw states.
-- **Wolf struggles:** Both knives appeared under Puncture, could be selected, played the defense animation, and stayed in inventory afterward. In matched live runs, both went from 60% to 56%. In the 1% runs, both became Ruined.
+- **Wolf struggles:** Both knives appeared under Puncture, could be selected, played the defense animation, and stayed in inventory afterward. In matched live runs on 2.60, both went from 60% to 56%. In the 1% runs, both became Ruined. A separate live 2.61 run verified the Bear Claw Knife again.
 - **Maintenance:** Live tests verified Whetstone sharpening and Moose Hide Wrap repair.
 
 <details>

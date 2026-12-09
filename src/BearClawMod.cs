@@ -21,7 +21,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceLocations;
 using Object = UnityEngine.Object;
 
-[assembly: MelonInfo(typeof(BearClawKnifeMooseHideWrap.BearClawMod), "Bear Claw Knife & Moose Hide Wrap", "0.9.28", "BearClawKnifeMooseHideWrap")]
+[assembly: MelonInfo(typeof(BearClawKnifeMooseHideWrap.BearClawMod), "Bear Claw Knife & Moose Hide Wrap", "0.9.29", "BearClawKnifeMooseHideWrap")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: HarmonyDontPatchAll]
 
@@ -135,7 +135,8 @@ namespace BearClawKnifeMooseHideWrap
             foreach (string key in new[]
             {
                 ItemDefinitions.CougarClaw, "GEAR_CougarClawKnife", "GEAR_CougarWrap",
-                "GEAR_BearSkinCoat", ItemDefinitions.MooseHideDried, ItemDefinitions.GutDried, "GEAR_MooseHideCloak", "GEAR_MooseHideBag"
+                "GEAR_BearSkinCoat", ItemDefinitions.MooseHideDried, ItemDefinitions.GutDried, "GEAR_MooseHideCloak", "GEAR_MooseHideBag",
+                ItemDefinitions.ScrapMetal, ItemDefinitions.CuredLeather
             })
             {
                 var handle = AssetHelper.SafeLoadAssetAsync<GameObject>(key, false);
@@ -246,8 +247,8 @@ namespace BearClawKnifeMooseHideWrap
                 (sourceFps && sourceFps.m_FPSWeaponPrefab?.RuntimeKey?.ToString() != customFps.m_FPSWeaponPrefab?.RuntimeKey?.ToString()))
                 throw new InvalidOperationException("Bear Claw Knife first-person asset reference differs from the source.");
             LoggerInstance.Msg($"Knife components verified: carcass harvest, struggle, sharpening, crafting; FPS item={(bool)customFps}.");
-            ItemDefinitions.ReplaceSalvage(knife, ItemDefinitions.CougarClaw, claw);
-            ItemDefinitions.ReplaceSalvage(wrap, ItemDefinitions.CougarHideDried, templates[ItemDefinitions.MooseHideDried].GetComponent<GearItem>());
+            ConditionSalvage.Configure(knife, wrap, claw, templates[ItemDefinitions.MooseHideDried].GetComponent<GearItem>(),
+                templates[ItemDefinitions.ScrapMetal].GetComponent<GearItem>(), templates[ItemDefinitions.CuredLeather].GetComponent<GearItem>());
             Recipes.Add(ItemDefinitions.CreateRecipe(originals[0], knife, ItemDefinitions.CougarClaw, claw));
             var wrapRecipe = ItemDefinitions.CreateRecipe(originals[1], wrap, ItemDefinitions.CougarHideDried,
                 templates[ItemDefinitions.MooseHideDried].GetComponent<GearItem>());
@@ -705,27 +706,17 @@ namespace BearClawKnifeMooseHideWrap
                 first.SkipSpawnChanceRollInitialDecayAndAutoEvolve();
                 first.SetNormalizedHP(0.73f, false);
                 string serialized = first.SerializeToString();
-                restored = GearItem.InstantiateAndDeserializeGearItem(id, serialized, templateRoot, false, false);
+                restored = GearItem.InstantiateAndDeserializeGearItem(id, serialized, templateRoot,
+                    applyPositioningFix: false, preDeserializeCallback: null);
                 if (!restored || !restored.name.StartsWith(id, StringComparison.Ordinal))
                     throw new InvalidOperationException("Native deserialization did not restore the custom gear.");
                 if (Mathf.Abs(restored.GetNormalizedCondition() - 0.73f) > 0.01f)
                     throw new InvalidOperationException($"Unexpected restored condition: {restored.GetNormalizedCondition():P0}");
                 LoggerInstance.Msg($"{id}: native instantiate / deserialize passed at {restored.GetNormalizedCondition():P0}.");
-                if (id != ItemDefinitions.BearClaw)
-                {
-                    string expected = id == ItemDefinitions.BearClawKnife ? ItemDefinitions.BearClaw : ItemDefinitions.MooseHideDried;
-                    var harvest = restored.GetComponent<Harvest>();
-                    bool found = false;
-                    if (harvest)
-                        foreach (var output in harvest.m_YieldGear)
-                        {
-                            if (output && output.name == expected) found = true;
-                            if (output && (output.name == ItemDefinitions.CougarClaw || output.name == ItemDefinitions.CougarHideDried))
-                                throw new InvalidOperationException("Incorrect Cougar salvage output.");
-                        }
-                    if (!found) throw new InvalidOperationException($"Missing salvage output {expected}.");
-                    LoggerInstance.Msg($"{id}: native salvage output {expected} verified.");
-                }
+                if (id == ItemDefinitions.BearClawKnife)
+                    CheckSalvageAfterRestore(restored, ItemDefinitions.ScrapMetal, 1, ItemDefinitions.BearClaw);
+                else if (id == ItemDefinitions.MooseHideWrap)
+                    CheckSalvageAfterRestore(restored, ItemDefinitions.CuredLeather, 2, ItemDefinitions.MooseHideDried);
                 if (id == ItemDefinitions.MooseHideWrap)
                 {
                     var repair = restored.GetComponent<Repairable>();
@@ -746,6 +737,21 @@ namespace BearClawKnifeMooseHideWrap
                 if (first) Object.Destroy(first.gameObject);
                 if (restored) Object.Destroy(restored.gameObject);
             }
+        }
+
+        private void CheckSalvageAfterRestore(GearItem restored, string wornOutput, int wornCount, string fullOutput)
+        {
+            ConditionSalvage.ApplyYields(restored);
+            var harvest = restored.m_Harvest;
+            if (harvest.YieldCount != 1 || harvest.GetPrefab(0).name != wornOutput || harvest.GetAmount(0) != wornCount)
+                throw new InvalidOperationException("Incorrect worn-item salvage output after loading.");
+
+            restored.SetNormalizedHP(1f, false);
+            ConditionSalvage.ApplyYields(restored);
+            int last = harvest.YieldCount - 1;
+            if (last < 0 || harvest.GetPrefab(last).name != fullOutput || harvest.GetAmount(last) != 1)
+                throw new InvalidOperationException("Missing full-condition salvage output after loading.");
+            LoggerInstance.Msg($"{restored.name}: worn and full-condition salvage outputs verified after loading.");
         }
 
         private void CheckCarcassRoundTrip()

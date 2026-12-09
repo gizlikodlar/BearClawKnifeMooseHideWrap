@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.29
+
+- Support The Long Dark 2.61 by updating the native item deserialization call. The startup check continues to verify restored item condition and carcass state.
+- At full condition, harvesting a Bear Claw Knife gives one Bear Claw and one Scrap Metal. Worn and Ruined knives give one Scrap Metal.
+- At full condition, harvesting a Moose Hide Wrap gives one Cured Moose Hide. Worn and Ruined wraps give two Cured Leather.
+- Use actual item condition for the harvest preview and payout. A repaired wrap at actual full condition qualifies for its hide.
+- Continue to require TFTFT ownership and availability through the game's Steam DLC checks.
+
 ## 0.9.28
 
 - Require Tales from the Far Territory ownership and availability through the game's Steam optional-content system before loading mod assets or registering gameplay hooks.
