@@ -7,7 +7,7 @@
 [![Watchers](https://img.shields.io/github/watchers/gizlikodlar/BearClawKnifeMooseHideWrap.svg?style=flat&label=Watchers&labelColor=41454a&color=6741a6)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/watchers)
 
 [![Steam](docs/badges/steam.svg)](#requirements--platform-compatibility)
-[![MelonLoader](docs/badges/melonloader.svg)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2)
+[![MelonLoader 0.7.2](docs/badges/melonloader.svg)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2)
 [![TFTFT Required](docs/badges/tftft-required.svg)](#requirements--platform-compatibility)
 
 If you enjoy this mod, consider giving it a ⭐ on GitHub. Watch the repository to get notified about new releases!
