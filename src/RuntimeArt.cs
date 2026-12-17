@@ -10,34 +10,38 @@ namespace BearClawKnifeMooseHideWrap
     {
         internal static IEnumerator TintClaw(Texture source, bool knife, bool atlas, Action<Texture2D> complete)
         {
-            var clock = Stopwatch.StartNew();
-            var texture = Read(source, atlas, out double readback);
+            bool diagnostics = BearClawMod.DebugEnabled;
+            var clock = diagnostics ? Stopwatch.StartNew() : null;
+            var texture = BearClawMod.TrackStartupAsset(Read(source, atlas, diagnostics, out double readback));
             texture.name = (knife ? "BearClawKnife_ClawMask_" : "BearClaw_GrayBrown_") + source.name;
-            double readMs = clock.Elapsed.TotalMilliseconds;
+            double readMs = clock?.Elapsed.TotalMilliseconds ?? 0;
             var pixels = texture.GetPixels32().AsSpan().ToArray();
-            double copyMs = clock.Elapsed.TotalMilliseconds - readMs;
+            double copyMs = (clock?.Elapsed.TotalMilliseconds ?? 0) - readMs;
             int width = texture.width, height = texture.height;
-            clock.Restart();
-            var work = Task.Run(() => TintPixels(pixels, width, height, knife, atlas));
+            clock?.Restart();
+            var work = Task.Run(() => TintPixels(pixels, width, height, knife, atlas, diagnostics));
             while (!work.IsCompleted) yield return null;
             int affected = work.GetAwaiter().GetResult();
-            double processMs = clock.Elapsed.TotalMilliseconds;
-            clock.Restart();
+            double processMs = clock?.Elapsed.TotalMilliseconds ?? 0;
+            clock?.Restart();
             texture.SetPixels32(pixels);
-            double copyBackMs = clock.Elapsed.TotalMilliseconds;
-            clock.Restart();
+            double copyBackMs = clock?.Elapsed.TotalMilliseconds ?? 0;
+            clock?.Restart();
             texture.Apply(atlas, false);
-            LogProfile(texture.name, readMs, readback, copyMs, processMs,
-                copyBackMs, clock.Elapsed.TotalMilliseconds);
+            if (diagnostics)
+            {
+                LogProfile(texture.name, readMs, readback, copyMs, processMs,
+                    copyBackMs, clock.Elapsed.TotalMilliseconds);
+                BearClawMod.DiagnosticLogger.Msg($"{texture.name}: {affected} pixels recolored with original alpha.");
+            }
             texture.filterMode = source.filterMode;
             texture.wrapMode = source.wrapMode;
-            MelonLoader.MelonLogger.Msg($"{texture.name}: {affected} pixels recolored with original alpha.");
             complete(texture);
         }
 
-        private static int TintPixels(Color32[] pixels, int width, int height, bool knife, bool atlas)
+        private static int TintPixels(Color32[] pixels, int width, int height, bool knife, bool atlas, bool diagnostics)
         {
-            var counts = new int[height];
+            var counts = diagnostics ? new int[height] : null;
             Parallel.For(0, height, PixelMath.Workers, y =>
             {
                 int affected = 0;
@@ -55,28 +59,35 @@ namespace BearClawKnifeMooseHideWrap
                         Blend(pixel.g, 98 * scale, amount),
                         Blend(pixel.b, 82 * scale, amount),
                         pixel.a);
-                    affected++;
+                    if (diagnostics) affected++;
                 }
-                counts[y] = affected;
+                if (diagnostics) counts[y] = affected;
             });
             int total = 0;
-            foreach (int count in counts) total += count;
+            if (diagnostics)
+                foreach (int count in counts) total += count;
             return total;
         }
 
-        internal static Texture2D Read(Texture source, bool mipmaps, out double readback)
+        internal static Texture2D Read(Texture source, bool mipmaps, bool diagnostics, out double readback)
         {
             var target = RenderTexture.GetTemporary(source.width, source.height, 0, RenderTextureFormat.ARGB32);
             var previous = RenderTexture.active;
+            Texture2D texture = null;
             try
             {
                 Graphics.Blit(source, target);
                 RenderTexture.active = target;
-                var texture = new Texture2D(source.width, source.height, TextureFormat.RGBA32, mipmaps);
-                var clock = Stopwatch.StartNew();
+                texture = new Texture2D(source.width, source.height, TextureFormat.RGBA32, mipmaps);
+                var clock = diagnostics ? Stopwatch.StartNew() : null;
                 texture.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0);
-                readback = clock.Elapsed.TotalMilliseconds;
+                readback = clock?.Elapsed.TotalMilliseconds ?? 0;
                 return texture;
+            }
+            catch
+            {
+                if (texture) UnityEngine.Object.Destroy(texture);
+                throw;
             }
             finally
             {
@@ -86,7 +97,7 @@ namespace BearClawKnifeMooseHideWrap
         }
 
         internal static void LogProfile(string name, double read, double readback, double copy, double cpu, double write, double upload) =>
-            MelonLoader.MelonLogger.Msg($"Texture startup {name}: read setup={read - readback:F1} ms, ReadPixels={readback:F1} ms, pixel copy={copy:F1} ms, CPU={cpu:F1} ms, write={write:F1} ms, Apply={upload:F1} ms.");
+            BearClawMod.DiagnosticLogger.Msg($"Texture startup {name}: read setup={read - readback:F1} ms, ReadPixels={readback:F1} ms, pixel copy={copy:F1} ms, CPU={cpu:F1} ms, write={write:F1} ms, Apply={upload:F1} ms.");
 
         private static float KnifeClawMask(Color32 pixel, float u, float v, bool atlas)
         {

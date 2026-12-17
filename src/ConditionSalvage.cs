@@ -19,13 +19,17 @@ namespace BearClawKnifeMooseHideWrap
         internal static void Configure(GearItem knife, GearItem wrap, GearItem claw, GearItem hide,
             GearItem scrap, GearItem leather)
         {
-            fullKnife = new Yields((scrap, 1), (claw, 1));
-            wornKnife = new Yields((scrap, 1));
-            fullWrap = new Yields((hide, 1));
-            wornWrap = new Yields((leather, 2));
+            var knifeFull = new Yields((scrap, 1), (claw, 1));
+            var knifeWorn = new Yields((scrap, 1));
+            var wrapFull = new Yields((hide, 1));
+            var wrapWorn = new Yields((leather, 2));
+            knifeFull.Set(knife.GetComponent<Harvest>());
+            wrapFull.Set(wrap.GetComponent<Harvest>());
 
-            fullKnife.Set(knife.GetComponent<Harvest>());
-            fullWrap.Set(wrap.GetComponent<Harvest>());
+            fullKnife = knifeFull;
+            wornKnife = knifeWorn;
+            fullWrap = wrapFull;
+            wornWrap = wrapWorn;
         }
 
         internal static void ApplyYields(GearItem item)

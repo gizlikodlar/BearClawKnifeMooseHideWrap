@@ -1,10 +1,14 @@
 param(
     [string]$GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\TheLongDark',
     [string]$RuntimeDir = "$env:ProgramFiles\dotnet\shared\Microsoft.NETCore.App\6.0.36",
-    [string]$Compiler
+    [string]$Compiler,
+    [string]$OutputDir = (Join-Path $PSScriptRoot 'dist\phase1')
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $Compiler -or -not (Test-Path -LiteralPath $Compiler -PathType Leaf)) {
+    throw 'Provide -Compiler with the path to a .NET 6-compatible Roslyn csc.dll.'
+}
 $interop = Join-Path $GameDir 'MelonLoader\Il2CppAssemblies'
 $loader = Join-Path $GameDir 'MelonLoader\net6'
 $refs = @(
@@ -21,12 +25,11 @@ $refs += @(
     'UnityEngine.IMGUIModule.dll', 'UnityEngine.VideoModule.dll', 'UnityEngine.PhysicsModule.dll', 'UnityEngine.TextRenderingModule.dll', 'Unity.Timeline.dll'
 ) | ForEach-Object { Join-Path $interop $_ }
 
-$output = Join-Path $PSScriptRoot 'dist'
-
-New-Item -ItemType Directory -Force -Path $output | Out-Null
+$output = New-Item -ItemType Directory -Force -Path $OutputDir
+$dll = Join-Path $output.FullName 'BearClawKnifeMooseHideWrap.dll'
 $referenceOptions = $refs | ForEach-Object { "/reference:$_" }
 $source = Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Filter '*.cs' | ForEach-Object FullName
-& dotnet $Compiler /nologo /noconfig /nostdlib+ /target:library /warnaserror+ "/out:$output\BearClawKnifeMooseHideWrap.dll" @referenceOptions @source
+& dotnet $Compiler /nologo /noconfig /nostdlib+ /target:library /warnaserror+ "/out:$dll" @referenceOptions @source
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed with exit code $LASTEXITCODE." }
-Get-Item -LiteralPath "$output\BearClawKnifeMooseHideWrap.dll"
+Get-Item -LiteralPath $dll
 

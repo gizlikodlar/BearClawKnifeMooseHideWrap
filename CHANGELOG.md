@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.0
+
+This release focuses on quieter startup and more reliable initialization.
+
+- Reduced default startup log output from 78 lines to 3.
+- Added optional debug logging, disabled by default. Enable `BearClaw.DebugMode` for detailed diagnostics.
+- Removed unnecessary diagnostics from default startup and removed unused asset loading.
+- Improved initialization reliability with a startup timeout and cleanup of partial registrations on failure.
+- Preserved existing item mechanics, statistics, recipes, textures, and animations.
+- Kept gameplay and dependencies unchanged.
+- Set the DLL publisher to `gizlikodlar` to match the TLD Mod Manager catalog.
+
+### Verification
+
+Verified on The Long Dark 2.61 (Steam) with MelonLoader 0.7.2.
+
+Full Survival career save/load verification was not completed. A career save was written successfully. Reloading the same QA save failed with a `NullReferenceException` in `MissionObjectIdentifier` on both v0.9.30 and v1.0.0. The cause remains unconfirmed.
+
 ## 0.9.30
 
 - Prepare mod textures during the game intro using parallel managed pixel processing. Keep the original intro and wait for asset registration before opening Survival.

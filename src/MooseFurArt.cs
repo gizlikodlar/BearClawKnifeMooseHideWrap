@@ -17,19 +17,24 @@ namespace BearClawKnifeMooseHideWrap
 
         internal IEnumerator PrepareDonor(Texture donor)
         {
-            var clock = Stopwatch.StartNew();
-            var readable = RuntimeArt.Read(donor, true, out double readback);
-            double readMs = clock.Elapsed.TotalMilliseconds;
-            furWidth = readable.width;
-            furHeight = readable.height;
-            fur = readable.GetPixels32().AsSpan().ToArray();
-            double copyMs = clock.Elapsed.TotalMilliseconds - readMs;
-            UnityEngine.Object.Destroy(readable);
-            clock.Restart();
+            bool diagnostics = BearClawMod.DebugEnabled;
+            var clock = diagnostics ? Stopwatch.StartNew() : null;
+            var readable = RuntimeArt.Read(donor, true, diagnostics, out double readback);
+            double readMs = clock?.Elapsed.TotalMilliseconds ?? 0;
+            try
+            {
+                furWidth = readable.width;
+                furHeight = readable.height;
+                fur = readable.GetPixels32().AsSpan().ToArray();
+            }
+            finally { UnityEngine.Object.Destroy(readable); }
+            double copyMs = (clock?.Elapsed.TotalMilliseconds ?? 0) - readMs;
+            clock?.Restart();
             var work = Task.Run(CalculateDonorMean);
             while (!work.IsCompleted) yield return null;
             furMean = work.GetAwaiter().GetResult();
-            RuntimeArt.LogProfile(donor.name + " donor", readMs, readback, copyMs, clock.Elapsed.TotalMilliseconds, 0, 0);
+            if (diagnostics)
+                RuntimeArt.LogProfile(donor.name + " donor", readMs, readback, copyMs, clock.Elapsed.TotalMilliseconds, 0, 0);
         }
 
         private float CalculateDonorMean()
@@ -56,14 +61,15 @@ namespace BearClawKnifeMooseHideWrap
                 yield break;
             }
 
-            var clock = Stopwatch.StartNew();
-            result = RuntimeArt.Read(source, true, out double readback);
-            double readMs = clock.Elapsed.TotalMilliseconds;
+            bool diagnostics = BearClawMod.DebugEnabled;
+            var clock = diagnostics ? Stopwatch.StartNew() : null;
+            result = BearClawMod.TrackStartupAsset(RuntimeArt.Read(source, true, diagnostics, out double readback));
+            double readMs = clock?.Elapsed.TotalMilliseconds ?? 0;
             result.name = "MooseHideWrap_" + source.name;
             var pixels = result.GetPixels32().AsSpan().ToArray();
-            double copyMs = clock.Elapsed.TotalMilliseconds - readMs;
+            double copyMs = (clock?.Elapsed.TotalMilliseconds ?? 0) - readMs;
             int width = result.width, height = result.height;
-            clock.Restart();
+            clock?.Restart();
             var prepare = Task.Run(() => PreparePixels(pixels, width, height));
             while (!prepare.IsCompleted) yield return null;
             var data = prepare.GetAwaiter().GetResult();
@@ -71,17 +77,19 @@ namespace BearClawKnifeMooseHideWrap
             // Retain Unity's native Perlin samples for the visible fringe. Atlas pixels
             // have no fringe, so their output is independent of the noise.
             var noise = atlas ? null : SampleFringeNoise(pixels, width, height, data);
-            var work = Task.Run(() => TintPixels(pixels, width, height, data, noise, atlas));
+            var work = Task.Run(() => TintPixels(pixels, width, height, data, noise, atlas, diagnostics));
             while (!work.IsCompleted) yield return null;
             var (changed, protectedCount) = work.GetAwaiter().GetResult();
-            double processMs = clock.Elapsed.TotalMilliseconds;
-            MelonLoader.MelonLogger.Msg($"Moose fur mask {source.name}: {changed} fur pixels, {protectedCount} lining/detail pixels; original alpha retained.");
-            clock.Restart();
+            double processMs = clock?.Elapsed.TotalMilliseconds ?? 0;
+            if (diagnostics)
+                BearClawMod.DiagnosticLogger.Msg($"Moose fur mask {source.name}: {changed} fur pixels, {protectedCount} lining/detail pixels; original alpha retained.");
+            clock?.Restart();
             result.SetPixels32(pixels);
-            double writeMs = clock.Elapsed.TotalMilliseconds;
-            clock.Restart();
+            double writeMs = clock?.Elapsed.TotalMilliseconds ?? 0;
+            clock?.Restart();
             result.Apply(true, false);
-            RuntimeArt.LogProfile(result.name, readMs, readback, copyMs, processMs, writeMs, clock.Elapsed.TotalMilliseconds);
+            if (diagnostics)
+                RuntimeArt.LogProfile(result.name, readMs, readback, copyMs, processMs, writeMs, clock.Elapsed.TotalMilliseconds);
             result.wrapMode = source.wrapMode;
             result.filterMode = source.filterMode;
             layers.Add(key, result);
@@ -141,12 +149,12 @@ namespace BearClawKnifeMooseHideWrap
         }
 
         private (int Changed, int Protected) TintPixels(Color32[] pixels, int width, int height, SourcePixels data,
-            float[] noise, bool atlas)
+            float[] noise, bool atlas, bool diagnostics)
         {
             int pitch = width + 1;
             int radius = Math.Max(2, Math.Min(width, height) / 110);
-            var changedByRow = new int[height];
-            var protectedByRow = new int[height];
+            var changedByRow = diagnostics ? new int[height] : null;
+            var protectedByRow = diagnostics ? new int[height] : null;
             Parallel.For(0, height, PixelMath.Workers, y =>
             {
                 int changed = 0;
@@ -170,7 +178,7 @@ namespace BearClawKnifeMooseHideWrap
                     float mask = colorMask * (1 - liningMask);
                     if (mask < 0.06f)
                     {
-                        protectedCount++;
+                        if (diagnostics) protectedCount++;
                         continue;
                     }
 
@@ -194,17 +202,21 @@ namespace BearClawKnifeMooseHideWrap
                         Mix(reference.g, furLight + (donor.g / 255f - peltLight) * 0.82f + rimLight * 0.75f, strength),
                         Mix(reference.b, furLight + (donor.b / 255f - peltLight) * 0.82f + rimLight * 0.44f, strength),
                         reference.a);
-                    changed++;
+                    if (diagnostics) changed++;
                 }
-                changedByRow[y] = changed;
-                protectedByRow[y] = protectedCount;
+                if (diagnostics)
+                {
+                    changedByRow[y] = changed;
+                    protectedByRow[y] = protectedCount;
+                }
             });
             int changedTotal = 0, protectedTotal = 0;
-            for (int y = 0; y < height; y++)
-            {
-                changedTotal += changedByRow[y];
-                protectedTotal += protectedByRow[y];
-            }
+            if (diagnostics)
+                for (int y = 0; y < height; y++)
+                {
+                    changedTotal += changedByRow[y];
+                    protectedTotal += protectedByRow[y];
+                }
             return (changedTotal, protectedTotal);
         }
 
