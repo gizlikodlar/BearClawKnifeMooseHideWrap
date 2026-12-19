@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed an inventory preview material lifetime issue that could cause repeated Unity errors when starting or loading another Survival game after using the Moose Hide Wrap.
+- Restore the game's preview materials before scene transitions and when a preview is cleared or reused. Keep valid materials available if the original has already been released.
+- Preserve the existing item visuals, condition handling, recipes, gameplay balance, and DLC requirements.
+
 ## 1.0.0
 
 This release focuses on quieter startup and more reliable initialization.

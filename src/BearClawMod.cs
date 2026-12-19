@@ -19,7 +19,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceLocations;
 using Object = UnityEngine.Object;
 
-[assembly: MelonInfo(typeof(BearClawKnifeMooseHideWrap.BearClawMod), "Bear Claw Knife & Moose Hide Wrap", "1.0.0", "gizlikodlar")]
+[assembly: MelonInfo(typeof(BearClawKnifeMooseHideWrap.BearClawMod), "Bear Claw Knife & Moose Hide Wrap", "1.0.1", "gizlikodlar")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: HarmonyDontPatchAll]
 
@@ -830,19 +830,46 @@ namespace BearClawKnifeMooseHideWrap
             private static void Prefix(ClothingSlot __instance) => RestoreWornMaterials(__instance);
         }
 
-        private static readonly Dictionary<int, (Material Original, Material Private, Texture Main, Texture Plain)> WrapPreviews = new();
+        private static readonly Dictionary<int, (Material Original, Material Private, Texture Main, Texture Plain, GearItemCoverflow Entry)> WrapPreviews = new();
 
         private static void RestoreWrapPreview(GearItemCoverflow entry)
         {
-            if (!WrapPreviews.Remove(entry.GetInstanceID(), out var state)) return;
-            if (entry.m_TextureWithDamage && entry.m_TextureWithDamage.material == state.Private)
+            if (entry && WrapPreviews.Remove(entry.GetInstanceID(), out var state)) ReleaseWrapPreview(state);
+        }
+
+        private static void ReleaseWrapPreview((Material Original, Material Private, Texture Main, Texture Plain, GearItemCoverflow Entry) state)
+        {
+            var entry = state.Entry;
+            if (!entry)
             {
-                entry.m_TextureWithDamage.material = state.Original;
-                entry.m_TextureWithDamage.mainTexture = state.Main;
+                if (state.Private) Object.Destroy(state.Private);
+                return;
             }
-            if (entry.m_TextureWithDamageMaterial == state.Private) entry.m_TextureWithDamageMaterial = state.Original;
-            if (entry.m_Texture) entry.m_Texture.mainTexture = state.Plain;
-            if (state.Private) Object.Destroy(state.Private);
+
+            var widget = entry.m_TextureWithDamage;
+            if (widget && widget.material == state.Private && state.Original)
+            {
+                widget.material = state.Original;
+                widget.mainTexture = state.Main;
+                if (entry.m_Texture) entry.m_Texture.mainTexture = state.Plain;
+            }
+
+            if (entry.m_TextureWithDamageMaterial == state.Private)
+            {
+                var current = widget ? widget.material : null;
+                if (current && current != state.Private) entry.m_TextureWithDamageMaterial = current;
+                else if (state.Original) entry.m_TextureWithDamageMaterial = state.Original;
+            }
+
+            // A destroyed original cannot be restored. Keep a live replacement if the game still uses it.
+            if (state.Private && entry.m_TextureWithDamageMaterial != state.Private &&
+                (!widget || widget.material != state.Private)) Object.Destroy(state.Private);
+        }
+
+        private static void RestoreAllWrapPreviews()
+        {
+            foreach (var state in WrapPreviews.Values) ReleaseWrapPreview(state);
+            WrapPreviews.Clear();
         }
 
         private static void BindWrapPreview(GearItemCoverflow entry, GearItem item)
@@ -853,10 +880,13 @@ namespace BearClawKnifeMooseHideWrap
             if (!widget || !widget.material) return;
             int key = entry.GetInstanceID();
             var current = widget.material;
-            if (!WrapPreviews.TryGetValue(key, out var state) || current != state.Private)
+            if (!WrapPreviews.TryGetValue(key, out var state) || state.Entry != entry || current != state.Private)
             {
-                if (state.Private) Object.Destroy(state.Private);
-                state = (current, new Material(current), widget.mainTexture, entry.m_Texture ? entry.m_Texture.mainTexture : null);
+                WrapPreviews.Remove(key);
+                ReleaseWrapPreview(state);
+                current = widget.material;
+                if (!current) return;
+                state = (current, new Material(current), widget.mainTexture, entry.m_Texture ? entry.m_Texture.mainTexture : null, entry);
                 WrapPreviews[key] = state;
                 widget.material = state.Private;
                 entry.m_TextureWithDamageMaterial = state.Private;
@@ -882,6 +912,32 @@ namespace BearClawKnifeMooseHideWrap
         private static class WrapPreviewCondition
         {
             private static void Postfix(GearItemCoverflow __instance) => BindWrapPreview(__instance, __instance.m_GearItem);
+        }
+
+        [HarmonyPatch]
+        private static class ClearWrapPreviewSelection
+        {
+            private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+            {
+                yield return AccessTools.Method(typeof(GearItemCoverflow), nameof(GearItemCoverflow.SetEmptySlot));
+                yield return AccessTools.Method(typeof(GearItemCoverflow), nameof(GearItemCoverflow.SetDecorationItem));
+            }
+
+            private static void Prefix(GearItemCoverflow __instance) => RestoreWrapPreview(__instance);
+        }
+
+        [HarmonyPatch]
+        private static class RestoreWrapPreviewsBeforeSceneChange
+        {
+            private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+            {
+                yield return AccessTools.Method(typeof(GameManager), nameof(GameManager.DoExitToMainMenu));
+                yield return AccessTools.Method(typeof(GameManager), nameof(GameManager.LoadMainMenu));
+                yield return AccessTools.Method(typeof(GameManager), nameof(GameManager.AsyncDirectLoadMainMenu));
+                yield return AccessTools.Method(typeof(GameManager), nameof(GameManager.LoadScene));
+            }
+
+            private static void Prefix() => RestoreAllWrapPreviews();
         }
 
         [HarmonyPatch(typeof(Utils), nameof(Utils.GetGearCoverflowTexture))]
