@@ -16,7 +16,7 @@ Tales from the Far Territory DLC ownership is required.
 
 ## Download
 
-**[Download Latest Release](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/latest)**
+[![Download Latest Release — Stable](https://img.shields.io/badge/Download%20Latest%20Release-Stable-18743a?style=flat&labelColor=41454a)](https://github.com/gizlikodlar/BearClawKnifeMooseHideWrap/releases/latest)
 
 ## Features
 
