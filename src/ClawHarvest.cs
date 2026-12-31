@@ -38,6 +38,7 @@ namespace BearClawKnifeMooseHideWrap
         private static UILabel clawCount;
         private static UIButton increaseArrow;
         private static UIButton decreaseArrow;
+        private static UIButton disabledHarvestButton;
         private static Record pendingClaw;
 
         private static bool measuringHideDuration;
@@ -84,8 +85,10 @@ namespace BearClawKnifeMooseHideWrap
             foreach (int key in removed) Records.Remove(key);
         }
 
-        private static void ClearRow()
+        private static void ResetPanel()
         {
+            RestoreHarvestButton();
+            currentPanel = null;
             if (clawRow)
             {
                 clawRow.gameObject.SetActive(false);
@@ -110,7 +113,7 @@ namespace BearClawKnifeMooseHideWrap
             clawRow.name = "MenuItem_BearClaw";
             clawRow.position += offset;
 
-            FindRowCopy(gut.m_MeatTexture.transform).GetComponent<UITexture>().mainTexture = BearClawMod.BearClawIcon;
+            FindRowCopy(gut.m_MeatTexture.transform).GetComponent<UITexture>().mainTexture = BearClawMod.BearClawPrefab?.GetInventoryIconTexture();
             FindRowCopy(gut.m_Label.transform).GetComponent<UILabel>().text = "BEAR CLAW";
             clawCount = FindRowCopy(gut.m_LabelItemAmount.transform).GetComponent<UILabel>();
             increaseArrow = BindArrow(FindRowCopy(gut.m_Button_Increase.transform).gameObject, true);
@@ -147,7 +150,7 @@ namespace BearClawKnifeMooseHideWrap
             if (currentPanel)
             {
                 currentPanel.RefreshEstimatedTimeLabel();
-                EnableHarvestButton(currentPanel);
+                RefreshHarvestButton(currentPanel);
             }
         }
 
@@ -166,7 +169,11 @@ namespace BearClawKnifeMooseHideWrap
             bool given = false;
             try { given = BearClawMod.TryGive(ItemDefinitions.BearClaw); }
             finally { if (!given) record.State = Roll.Available; }
-            if (given) HUDMessage.AddMessage("Bear Claw harvested", false, false);
+            if (given)
+            {
+                var claw = BearClawMod.BearClawPrefab;
+                GearMessage.AddMessage(claw, Localization.Get("GAMEPLAY_Harvested"), claw.DisplayName);
+            }
             return given;
         }
 
@@ -185,13 +192,27 @@ namespace BearClawKnifeMooseHideWrap
                 && tool.m_BodyHarvestItem.m_HarvestHideMinutesPerUnit > 0f;
         }
 
-        private static void EnableHarvestButton(Panel_BodyHarvest panel)
+        private static void RestoreHarvestButton()
         {
-            if (!clawRow || panel != currentPanel || !panel.IsTabHarvestSelected()
-                || panel.IsHarvestingOrQuartering() || !panel.m_Mouse_Button_Harvest) return;
+            // The game reuses this button. Undo only a disabled state set by this mod.
+            if (disabledHarvestButton) disabledHarvestButton.isEnabled = true;
+            disabledHarvestButton = null;
+        }
+
+        private static void RefreshHarvestButton(Panel_BodyHarvest panel)
+        {
+            if (panel != currentPanel || measuringHideDuration || panel.IsHarvestingOrQuartering()) return;
+            if (!panel.IsTabHarvestSelected() || HasOtherSelection(panel) || (Selected(panel) && HasHideHarvestTool(panel)))
+            {
+                RestoreHarvestButton();
+                return;
+            }
+
+            if (disabledHarvestButton || !panel.m_Mouse_Button_Harvest) return;
             var button = panel.m_Mouse_Button_Harvest.GetComponent<UIButton>();
-            bool canHarvest = HasOtherSelection(panel) || (Selected(panel) && HasHideHarvestTool(panel));
-            if (button && button.isEnabled != canHarvest) button.isEnabled = canHarvest;
+            if (!button || !button.isEnabled) return;
+            disabledHarvestButton = button;
+            button.isEnabled = false;
         }
 
         [HarmonyPatch]
@@ -201,6 +222,7 @@ namespace BearClawKnifeMooseHideWrap
             {
                 var panel = typeof(Panel_BodyHarvest);
                 yield return AccessTools.Method(panel, nameof(Panel_BodyHarvest.Refresh));
+                yield return AccessTools.Method(panel, nameof(Panel_BodyHarvest.RefreshToolSelection));
                 yield return AccessTools.Method(panel, nameof(Panel_BodyHarvest.OnIncreaseMeatHarvest));
                 yield return AccessTools.Method(panel, nameof(Panel_BodyHarvest.OnDecreaseMeatHarvest));
                 yield return AccessTools.Method(panel, nameof(Panel_BodyHarvest.OnIncreaseHideHarvest));
@@ -209,7 +231,7 @@ namespace BearClawKnifeMooseHideWrap
                 yield return AccessTools.Method(panel, nameof(Panel_BodyHarvest.OnDecreaseGutHarvest));
             }
 
-            private static void Postfix(Panel_BodyHarvest __instance) => EnableHarvestButton(__instance);
+            private static void Postfix(Panel_BodyHarvest __instance) => RefreshHarvestButton(__instance);
         }
 
         [HarmonyPatch(typeof(Panel_BodyHarvest), nameof(Panel_BodyHarvest.RefreshEstimatedTimeLabel))]
@@ -380,12 +402,25 @@ namespace BearClawKnifeMooseHideWrap
             new[] { typeof(bool), typeof(BodyHarvest), typeof(bool), typeof(ComingFromScreenCategory) })]
         private static class HarvestPanel
         {
+            private static void Prefix() => ResetPanel();
+
             private static void Postfix(Panel_BodyHarvest __instance, bool __0)
             {
-                ClearRow();
-                currentPanel = __0 ? __instance : null;
-                if (__0 && Find(__instance.m_BodyHarvest) is Record record && record.State != Roll.Absent)
+                if (!__0 || !__instance.IsEnabled()) return;
+                currentPanel = __instance;
+                if (Find(__instance.m_BodyHarvest) is Record record && record.State != Roll.Absent)
                     ShowRow(__instance);
+                else
+                    RefreshHarvestButton(__instance);
+            }
+        }
+
+        [HarmonyPatch(typeof(Panel_BodyHarvest), nameof(Panel_BodyHarvest.Enable), new[] { typeof(bool) })]
+        private static class CloseHarvestPanel
+        {
+            private static void Prefix(Panel_BodyHarvest __instance, bool __0)
+            {
+                if (!__0 && __instance == currentPanel) ResetPanel();
             }
         }
     }

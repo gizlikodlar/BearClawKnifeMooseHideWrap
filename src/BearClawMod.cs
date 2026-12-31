@@ -19,7 +19,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceLocations;
 using Object = UnityEngine.Object;
 
-[assembly: MelonInfo(typeof(BearClawKnifeMooseHideWrap.BearClawMod), "Bear Claw Knife & Moose Hide Wrap", "1.0.1", "gizlikodlar")]
+[assembly: MelonInfo(typeof(BearClawKnifeMooseHideWrap.BearClawMod), "Bear Claw Knife & Moose Hide Wrap", "1.0.2", "gizlikodlar")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 [assembly: HarmonyDontPatchAll]
 
@@ -38,9 +38,9 @@ namespace BearClawKnifeMooseHideWrap
         private static readonly List<BlueprintData> Recipes = new();
         private static readonly Dictionary<string, Texture2D> InventoryIcons = new(StringComparer.Ordinal);
         private static GearItem cougarKnifeTimelineSource;
-        internal static Texture2D BearClawIcon =>
+        internal static GearItem BearClawPrefab =>
             Assets.TryGetValue(ItemDefinitions.BearClaw, out var prefab)
-                ? prefab.Cast<GameObject>().GetComponent<GearItem>().GetInventoryIconTexture()
+                ? prefab.Cast<GameObject>().GetComponent<GearItem>()
                 : null;
         private static ResourceLocationMap locations;
         private static Transform templateRoot;

@@ -25,6 +25,7 @@ Tales from the Far Territory DLC ownership is required.
 - Each bear has a **15% chance** to yield one Bear Claw.
 - If a claw is available, it appears below Gut in the carcass harvest list. Select it with the arrow and use the main **Harvest** button. Harvesting takes as long as harvesting one unit of hide with the selected tool.
 - Completing **Quarter** sends an uncollected claw directly to your inventory.
+- Both methods show the game's **Harvested** notification when you receive a claw.
 - Each bear yields at most one claw across both methods. An already collected claw shows `0 / 0 units`.
 - The roll and collection state are saved with the carcass.
 

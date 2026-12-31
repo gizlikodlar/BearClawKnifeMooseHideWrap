@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Fixed a disabled Harvest button on other carcasses after opening a bear with a claw or collecting the claw. Harvest stays disabled with an empty selection and responds to the current carcass's selected amounts.
+- Bear Claws collected through Harvest or Quarter now use the game's localized Harvested notification with the item icon.
+- A collected claw still appears as `0 / 0 units` on that bear. Existing saves require no changes.
+
 ## 1.0.1
 
 - Fixed an inventory preview material lifetime issue that could cause repeated Unity errors when starting or loading another Survival game after using the Moose Hide Wrap.
